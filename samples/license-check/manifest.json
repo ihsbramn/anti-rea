@@ -1,0 +1,41 @@
+{
+  "sample": "license-check",
+  "source_sha256": "computed-at-build",
+  "build": {
+    "compiler": "cc",
+    "flags": ["-O0", "-O2"],
+    "platform": "native"
+  },
+  "oracle": {
+    "cmd": ["{binary}", "--key", "1F3A"],
+    "expect": "license ok"
+  },
+  "facts": [
+    {
+      "id": "key-constant",
+      "kind": "constant",
+      "value": "0x1F3A",
+      "anchor": "ANTIREA_ANCHOR_license_check_key",
+      "anchor_scope": "function",
+      "checker": { "type": "constant-in-anchored-scope" }
+    },
+    {
+      "id": "fail-string",
+      "kind": "string",
+      "value": "license invalid",
+      "anchor": "ANTIREA_ANCHOR_license_check_key",
+      "anchor_scope": "function",
+      "checker": { "type": "literal-near-anchor", "window": 400 }
+    }
+  ],
+  "decoys": [
+    {
+      "id": "key-near",
+      "kind": "constant",
+      "value": "0x1F3B",
+      "anchor": "ANTIREA_ANCHOR_license_check_key",
+      "anchor_scope": "function",
+      "checker": { "type": "constant-in-anchored-scope" }
+    }
+  ]
+}
