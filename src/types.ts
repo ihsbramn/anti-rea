@@ -59,6 +59,16 @@ export interface RunSpec {
   optLevel: OptLevel;
 }
 
+/** Evidence collected for one artifact on one lane. */
+export interface Corpus {
+  /** Role anchor -> concatenated pseudocode/strings of the scopes citing it. */
+  anchorScopes: Map<string, string>;
+  /** Concatenated structured output for structural (anchor-less) facts. */
+  fileText: string;
+  collectedBytes: number;
+  exhausted: boolean;
+}
+
 export interface FactResult {
   factId: string;
   status: FactStatus;
