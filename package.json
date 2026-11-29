@@ -1,0 +1,31 @@
+{
+  "name": "antirea",
+  "version": "0.1.0",
+  "description": "Benchmark-driven anti-reverse-engineering protection lab",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24.22.1"
+  },
+  "bin": {
+    "antirea": "dist/cli.js"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.build.json",
+    "antirea": "tsx src/cli.ts",
+    "verify": "npm run typecheck && npm test && node scripts/check-no-binaries.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0",
+    "yaml": "^2.6.0",
+    "zod": "^3.23.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0",
+    "vitest": "^2.1.0"
+  }
+}

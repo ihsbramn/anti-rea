@@ -1,0 +1,23 @@
+{
+  "sample": "no-anchor",
+  "source_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "build": {
+    "compiler": "cc",
+    "flags": ["-O2"],
+    "platform": "native"
+  },
+  "oracle": {
+    "cmd": ["./no-anchor"],
+    "expect": "ok"
+  },
+  "facts": [
+    {
+      "id": "key-constant",
+      "kind": "constant",
+      "value": "0x1F3A",
+      "anchor_scope": "function",
+      "checker": { "type": "constant-in-anchored-scope" }
+    }
+  ],
+  "decoys": []
+}

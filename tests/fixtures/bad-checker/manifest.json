@@ -1,0 +1,24 @@
+{
+  "sample": "bad-checker",
+  "source_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "build": {
+    "compiler": "cc",
+    "flags": ["-O2"],
+    "platform": "native"
+  },
+  "oracle": {
+    "cmd": ["./bad-checker"],
+    "expect": "ok"
+  },
+  "facts": [
+    {
+      "id": "key-constant",
+      "kind": "constant",
+      "value": "0x1F3A",
+      "anchor": "ANTIREA_ANCHOR_bad_checker_key",
+      "anchor_scope": "function",
+      "checker": { "type": "nonsense" }
+    }
+  ],
+  "decoys": []
+}

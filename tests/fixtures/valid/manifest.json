@@ -1,0 +1,24 @@
+{
+  "sample": "license-check",
+  "source_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "build": {
+    "compiler": "cc",
+    "flags": ["-O2"],
+    "platform": "native"
+  },
+  "oracle": {
+    "cmd": ["./license-check", "--key", "1F3A"],
+    "expect": "license ok"
+  },
+  "facts": [
+    {
+      "id": "key-constant",
+      "kind": "constant",
+      "value": "0x1F3A",
+      "anchor": "ANTIREA_ANCHOR_license_check_key",
+      "anchor_scope": "function",
+      "checker": { "type": "constant-in-anchored-scope" }
+    }
+  ],
+  "decoys": []
+}

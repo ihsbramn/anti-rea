@@ -1,0 +1,10 @@
+node_modules/
+dist/
+coverage/
+results/*
+!results/.gitkeep
+.superpowers/
+.DS_Store
+*.o
+samples/**/build/
+samples/**/out/
