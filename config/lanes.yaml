@@ -1,0 +1,15 @@
+L0a:
+  tools: []
+  required: false
+L0b:
+  tools: [pwntools, objdump, rizin]
+  required: false
+L1:
+  tools: [ghidra]
+  required: false
+L2:
+  tools: [rizin]
+  required: false
+L2b:
+  tools: []
+  required: false
