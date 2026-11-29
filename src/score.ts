@@ -67,7 +67,7 @@ export function scoreRuns(
     if (run.status !== 'ran') {
       skipped.push({
         spec: run.spec,
-        reason: run.status === 'skipped' ? (run.skipReason ?? 'skipped') : 'error',
+        reason: run.skipReason ?? (run.status === 'skipped' ? 'skipped' : 'error'),
       });
       continue;
     }

@@ -68,6 +68,16 @@ test('skipped lanes are reported and excluded from scores', () => {
   expect(card.skipped[0].reason).toBe('rizin unavailable');
 });
 
+test('errored runs keep their reason instead of a generic error', () => {
+  const card = scoreRuns(
+    [rec('s', 'b', 'L1', [], { status: 'errored', skipReason: 'build failed' })],
+    meta,
+  );
+  expect(card.skipped).toEqual([
+    { spec: expect.objectContaining({ lane: 'L1' }), reason: 'build failed' },
+  ]);
+});
+
 test('stability measures per-fact agreement across repeats', () => {
   const stable = scoreRuns(
     [

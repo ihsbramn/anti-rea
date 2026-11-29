@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { mkdir, readFile, readdir } from 'node:fs/promises';
-import { dirname, join, relative } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import type { OptLevel } from './types.js';
 
 export interface BuildOptions {
@@ -63,8 +63,9 @@ export async function buildSample(
   await mkdir(opts.outDir, { recursive: true });
   const binary = join(opts.outDir, 'sample');
 
-  const sourceDir = opts.sourceDir ?? sampleDir;
-  const repoRoot = dirname(dirname(sampleDir));
+  const absoluteSampleDir = resolve(sampleDir);
+  const sourceDir = resolve(opts.sourceDir ?? sampleDir);
+  const repoRoot = dirname(dirname(absoluteSampleDir));
   const includeDir = join(repoRoot, 'protections', 'include');
 
   const result = spawnSync(
@@ -89,7 +90,7 @@ export async function buildSample(
     );
   }
 
-  return { binary, sourceSha256: await hashSources(sampleDir) };
+  return { binary, sourceSha256: await hashSources(absoluteSampleDir) };
 }
 
 export async function verifyOracle(binary: string, oracle: Oracle): Promise<OracleResult> {
