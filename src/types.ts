@@ -82,7 +82,12 @@ export interface RunRecord {
   status: 'ran' | 'skipped' | 'errored';
   skipReason?: string;
   facts: FactResult[];
-  metrics: { wallMs: number; toolCalls: number; resultBytes: number };
+  metrics: {
+    wallMs: number;
+    toolCalls: number;
+    resultBytes: number;
+    limitationsCount?: number;
+  };
   environmentDigest: string;
   rea: { version: string; digest: string };
 }
