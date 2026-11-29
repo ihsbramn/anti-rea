@@ -1,0 +1,58 @@
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+
+const config = JSON.parse(process.env.FAKE_REA_CONFIG || '{}');
+
+const TOOLS = [
+  'binary_session',
+  'open_binary',
+  'close_binary',
+  'list_procedures',
+  'search_strings',
+  'list_strings',
+  'xrefs',
+  'analyze_function',
+  'inspect_analysis_settings',
+  'inspect_binary_layout',
+  'inspect_with_objdump',
+  'execute_rizin_command',
+  'inspect_binary_hardening',
+  'inspect_elf_notes',
+  'start_rizin_debug_session',
+  'rizin_debug_command',
+  'rizin_debug_session_status',
+  'close_rizin_debug_session',
+  'capture_process_scenario',
+  'export_evidence_bundle',
+  'get_evidence_bundle',
+];
+
+const server = new McpServer({ name: 'fake-rea', version: '0.0.0' });
+
+for (const name of TOOLS) {
+  server.tool(name, {}, async () => {
+    const delay = config.delaysMs?.[name];
+    if (delay) await new Promise((resolve) => setTimeout(resolve, delay));
+
+    const error = config.errors?.[name];
+    if (error) {
+      return {
+        isError: true,
+        content: [
+          {
+            type: 'text',
+            text: JSON.stringify({ code: error.code, message: `fake ${name} unavailable` }),
+          },
+        ],
+      };
+    }
+
+    const structured = config.responses?.[name] ?? { ok: true };
+    return {
+      content: [{ type: 'text', text: JSON.stringify(structured) }],
+      structuredContent: structured,
+    };
+  });
+}
+
+await server.connect(new StdioServerTransport());
