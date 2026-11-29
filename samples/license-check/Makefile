@@ -2,8 +2,9 @@ CC ?= cc
 OUT ?= ./sample
 OPT ?= -O2
 EXTRA_CFLAGS ?=
+ANTIREA_INCLUDE ?= ../../protections/include
 
-CFLAGS := -std=c11 -Wall -Wextra $(OPT) $(EXTRA_CFLAGS)
+CFLAGS := -std=c11 -Wall -Wextra -I$(ANTIREA_INCLUDE) $(OPT) $(EXTRA_CFLAGS)
 
 .PHONY: all clean
 all: $(OUT)

@@ -7,6 +7,10 @@ import type { OptLevel } from './types.js';
 export interface BuildOptions {
   optLevel: OptLevel;
   outDir: string;
+  /** Source directory to compile from; defaults to the sample itself. */
+  sourceDir?: string;
+  /** Extra compiler flags injected by source-stage protections. */
+  extraCFlags?: string[];
 }
 
 export interface BuildResult {
@@ -59,9 +63,20 @@ export async function buildSample(
   await mkdir(opts.outDir, { recursive: true });
   const binary = join(opts.outDir, 'sample');
 
+  const sourceDir = opts.sourceDir ?? sampleDir;
+  const repoRoot = dirname(dirname(sampleDir));
+  const includeDir = join(repoRoot, 'protections', 'include');
+
   const result = spawnSync(
     'make',
-    ['-C', sampleDir, `OUT=${binary}`, `OPT=${opts.optLevel}`],
+    [
+      '-C',
+      sourceDir,
+      `OUT=${binary}`,
+      `OPT=${opts.optLevel}`,
+      `ANTIREA_INCLUDE=${includeDir}`,
+      `EXTRA_CFLAGS=${(opts.extraCFlags ?? []).join(' ')}`,
+    ],
     { encoding: 'utf8', timeout: 60_000 },
   );
 

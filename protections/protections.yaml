@@ -1,0 +1,5 @@
+bundles:
+  minimal: [strip]
+  strings: [string-encrypt]
+  minimal-plus-strings: [string-encrypt, strip]
+  broken: [not-a-technique]
