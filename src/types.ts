@@ -67,6 +67,8 @@ export interface Corpus {
   fileText: string;
   collectedBytes: number;
   exhausted: boolean;
+  /** Facts this lane cannot judge (e.g. text facts on the structural lane). */
+  notApplicable?: Set<string>;
 }
 
 export interface FactResult {

@@ -12,6 +12,10 @@ import { runChecker } from './checkers.js';
  * - the fact matching its anchor is `recovered`, else `missing`.
  */
 export function evaluateFact(fact: Fact, decoys: Decoy[], corpus: Corpus): FactResult {
+  if (corpus.notApplicable?.has(fact.id)) {
+    return { factId: fact.id, status: 'not_applicable' };
+  }
+
   if (fact.checker.type === 'structural-fact' || !fact.anchor) {
     const recovered = runChecker(fact.checker, fact.value, fact.anchor ?? '', corpus);
     return { factId: fact.id, status: recovered ? 'recovered' : 'missing' };
