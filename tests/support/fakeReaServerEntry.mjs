@@ -27,6 +27,8 @@ const TOOLS = [
   'get_evidence_bundle',
 ];
 
+const counters = {};
+
 const server = new McpServer({ name: 'fake-rea', version: '0.0.0' });
 
 for (const name of TOOLS) {
@@ -47,7 +49,15 @@ for (const name of TOOLS) {
       };
     }
 
-    const structured = config.responses?.[name] ?? { ok: true };
+    const sequence = config.sequences?.[name];
+    let structured;
+    if (sequence) {
+      const index = counters[name] ?? 0;
+      structured = sequence[Math.min(index, sequence.length - 1)];
+      counters[name] = index + 1;
+    } else {
+      structured = config.responses?.[name] ?? { ok: true };
+    }
     return {
       content: [{ type: 'text', text: JSON.stringify(structured) }],
       structuredContent: structured,

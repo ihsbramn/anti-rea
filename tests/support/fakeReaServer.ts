@@ -7,6 +7,8 @@ export interface FakeReaConfig {
   errors?: Record<string, { code: string }>;
   /** Artificial delay before a tool responds, keyed by tool name. */
   delaysMs?: Record<string, number>;
+  /** Per-tool response sequence, consumed in call order (last entry repeats). */
+  sequences?: Record<string, unknown[]>;
 }
 
 export interface FakeReaServer {
