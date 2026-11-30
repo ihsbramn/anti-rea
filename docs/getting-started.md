@@ -1,0 +1,104 @@
+# Getting started
+
+## Prerequisites
+
+- **Node.js ≥ 24.22.1** and npm (see `package.json#engines`).
+- A C compiler and `make` (`cc`, `gcc`, or `clang`) for building samples.
+- Optional, per lane:
+  - **Ghidra** (plus a JDK) for `L1` deep static analysis.
+  - **Rizin** for `L2` tracer runs and `L0b` text.
+  - **GNU objdump** for `L0b` text.
+  - **pwntools** (Python) for `inspect_binary_layout`.
+  - Hopper, IDA, or Kuna can substitute for Ghidra as REA providers.
+
+REA itself is pinned in `config/rea.lock.json`. With `--rea fake`, no analyzer
+is needed; with a real run, REA is launched through `npx rea-agents@<pin> mcp`.
+
+## Install
+
+```bash
+git clone https://github.com/ihsbramn/anti-rea.git
+cd anti-rea
+npm ci
+npm run verify
+```
+
+`verify` runs the typecheck, the full test suite (real sample builds), and the
+guard that rejects committed binaries.
+
+## First run (offline)
+
+```bash
+npm run antirea -- run \
+  --samples license-check \
+  --matrix minimal \
+  --lanes L1 \
+  --rea fake \
+  --out results/demo
+```
+
+This builds the sample, applies the `minimal` bundle (strip) and the
+`baseline` bundle, runs both optimization levels, and writes:
+
+- `results/demo/scorecard.json`
+- `results/demo/scorecard.md`
+- `results/demo/evidence/*.json` — the corpus each run collected.
+
+The fake REA server returns the manifest's expected values, so this demo
+exercises the harness, not a real analyzer.
+
+## A real run
+
+```bash
+# e.g. Ghidra configured for REA
+npm run antirea -- run \
+  --samples license-check,hash-router \
+  --matrix static-hard,dynamic-aware \
+  --lanes L1 \
+  --out results/ghidra
+```
+
+Omit `--rea fake`. Lanes whose engines are missing are reported under
+`## Skipped` with a reason and are excluded from scores — they are never
+counted as resistance.
+
+## Reading the scorecard
+
+- `coverage` — fraction of facts recovered.
+- `resistance` — `1 − coverage` (higher is harder).
+- `risk` — fraction of facts where a decoy was asserted (the analyzer was
+  wrong).
+- `Δcov` / `resistanceDelta` — change against the `baseline` bundle at the same
+  optimization level.
+- `examinedRate` — how much of the judgeable set collection actually reached;
+  low values make a row `INCONCLUSIVE`.
+- `MISLEADING` — `risk > 0`: the protection produced false conclusions.
+- `INCONCLUSIVE` — anchoring or examination was too weak to trust the row.
+
+Full definitions: [scorecard](scorecard.md).
+
+## Tuning
+
+| Flag | Default | Meaning |
+| --- | --- | --- |
+| `--samples` | `license-check` | Comma-separated sample ids. |
+| `--matrix` | `minimal` | Comma-separated bundles; `baseline` is added automatically. |
+| `--lanes` | `L0a` | Comma-separated lanes. |
+| `--rea` | real | `fake` for offline runs. |
+| `--repeats` | `3` | Repeats per combination; drives `stability`. |
+| `--seed` | `1` | Seed for string-encrypt and opaque predicates. |
+| `--opt=<level>` | both `-O0` and `-O2` | Restrict to one optimization level. Use `--opt=-O2`. |
+| `--config` | `config` | Lane and engine pins. |
+| `--out` | `results/run` | Output directory. |
+
+## Troubleshooting
+
+- **`Option '--opt' argument is ambiguous`** — pass `--opt=-O2`.
+- **Rows show `n/a` coverage and `INCONCLUSIVE`** — nothing was scorable: the
+  lane could not judge these facts, collection was exhausted, or the lane was
+  skipped. Check `## Skipped` and the evidence files.
+- **Environment digest looks like `sha256:unpinned`** — the engine/container
+  pins have not been filled. Scores are only comparable at the same digest;
+  run in the pinned container before publishing numbers.
+- **Sample build fails** — confirm `cc` and `make` work and that
+  `protections/include/antirea.h` is reachable (the harness passes its path).

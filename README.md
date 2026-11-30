@@ -1,43 +1,146 @@
 # AntiRea
 
-A benchmark-driven protection lab: build small programs with anti-reverse-engineering
-protections, run [REA](https://github.com/morluto/rea) against them, and score what the
-analyzer recovered, missed, or got wrong.
+**A benchmark-driven protection lab for reverse-engineering resistance.**
 
-The product is the measurement, not a protection kit. Protections are the test
-corpus; every result is scored against a ground-truth manifest, including
-high-confidence-but-wrong inferences.
+AntiRea builds small programs with known anti-reverse-engineering protections,
+runs [REA](https://github.com/morluto/rea) against them, and scores what the
+analyzer **recovered, missed, or got wrong** — against ground truth.
+
+The product is the measurement, not a protection kit. Protections exist as a
+test corpus. Every result is anchored to a fact declared in a manifest, so a
+scorecard can say "REA recovered this constant", "REA missed it", or the
+failure that matters most: **"REA asserted a false value for this role."**
+
+## Why
+
+Most "anti-RE" collections are technique zoos with no evidence they work.
+AntiRea makes each technique answerable:
+
+- **resistance** — how much analysis it actually blocked (`1 − coverage`).
+- **risk** — whether it made the analyzer confidently wrong
+  (`misinference rate`). A bundle that raises resistance and risk at the same
+  time is flagged **`MISLEADING`**: the analyzer is wrong, not blocked.
+
+Scores are always compared to an **unprotected build at the same optimization
+level**, so a result is the technique's delta, not the compiler's.
 
 ## Quickstart
 
+Requires Node.js **≥ 24.22.1** and a C compiler with `make`.
+
 ```bash
-git clone <repo> && cd antirea
+git clone https://github.com/ihsbramn/anti-rea.git
+cd anti-rea
 npm ci
-npm run verify
-npm run antirea -- run --samples license-check --matrix minimal --lanes L1 --rea fake --out results/demo
+npm run verify                     # typecheck + 100+ tests + no-binaries guard
+
+# Offline demo: no analyzer or provider needed
+npm run antirea -- run \
+  --samples license-check --matrix minimal --lanes L1 --rea fake \
+  --out results/demo
 ```
 
-The last command writes `results/demo/scorecard.json` and `scorecard.md`. Use a
-real provider by omitting `--rea fake` (native lanes then use the pinned
-`rea-agents` MCP server).
+Open `results/demo/scorecard.md`. For a real run, omit `--rea fake` and
+configure an analysis provider (Ghidra, Hopper, IDA, or Kuna) as REA expects.
 
-## How it works
+See [getting started](docs/getting-started.md) for prerequisites, real
+providers, lanes, and troubleshooting.
 
-- `samples/` — small C programs, each with a behavior oracle and a manifest of
-  anchored facts and decoys.
-- `protections/` — composable transforms (`strip`, `string-encrypt`,
-  `opaque-predicates`, `junk-bytes`, `cff`, `integrity`, `anti-debug`).
-- `harness/` (in `src/`) — drives REA over MCP across lanes L0a (built-ins),
-  L0b (external static), L1 (deep static), and L2/L2b (tracer and behavior).
-- Scorecards separate `resistance` from `risk`: a bundle that makes the analyzer
-  confidently wrong is flagged `MISLEADING`, not credited as protection.
+## What it measures
 
-See [docs/scorecard.md](docs/scorecard.md) for metric definitions and
-[docs/techniques.md](docs/techniques.md) for each technique's stage, purpose,
-and limits.
+| Status | Meaning |
+| --- | --- |
+| `recovered` | The expected value appears in its anchored role. |
+| `contradicted` | A decoy value appears in its anchored role. |
+| `missing` | The anchor was found, but neither value appears. |
+| `unanchored` | The role anchor could not be located. |
+| `budget_exhausted` | Collection stopped at its budget before this role. |
+| `error` | The lane failed or timed out. |
+| `not_applicable` | This lane cannot judge this fact. |
 
-## Scope
+Headline metrics: `coverage`, `resistance`, `misinferenceRate` (`risk`),
+`examinedRate`, `anchoringRate`, `stability`, and deltas against the same-opt
+baseline. Full definitions: [scorecard](docs/scorecard.md).
+
+## Analysis lanes
+
+| Lane | Engine | Purpose |
+| --- | --- | --- |
+| `L0a` | REA built-ins | CI floor; structural facts only. Always runs. |
+| `L0b` | pwntools / objdump / Rizin | External static text. |
+| `L1` | Ghidra (Hopper/IDA/Kuna optional) | Deep static: pseudocode, strings, xrefs. |
+| `L2` | Rizin debug | Real tracer; exercises anti-debug. |
+| `L2b` | REA process capture (PTY) | Behavior control; never scores anti-debug. |
+
+A lane whose engine is missing reports **`skipped` with a reason** and never
+contributes zeros.
+
+## Samples and techniques
+
+Samples (`samples/`): `license-check`, `hash-router`, `state-machine`,
+`string-table`, `integrity-guarded`, `plausible-decoy`. Each ships a manifest
+of anchored facts, decoys, and a behavior oracle.
+
+Techniques (`protections/`): `strip`, `string-encrypt`, `opaque-predicates`,
+`junk-bytes`, `cff`, `integrity`, `anti-debug` — composable into bundles
+(`baseline`, `minimal`, `static-hard`, `dynamic-aware`, singles and pairs).
+Details, stages, and limits: [techniques](docs/techniques.md).
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `npm run verify` | Typecheck, full test suite, and no-binaries guard. |
+| `npm run antirea -- build --sample <id> --opt=-O2` | Build one sample and check its oracle. |
+| `npm run antirea -- run --samples <ids> --matrix <bundle> --lanes <lanes>` | Build, protect, analyze, and score. Adds the `baseline` bundle automatically. |
+| `npm run antirea -- report --in <scorecard.json> --out <file.md>` | Re-render Markdown. |
+
+`run` options: `--rea fake`, `--config <dir>`, `--samples-dir <dir>`,
+`--repeats <n>` (default 3), `--seed <n>`, `--opt=<level>` (both `-O0` and
+`-O2` by default), `--out <dir>`.
+
+Each run writes `scorecard.json`, `scorecard.md`, and per-run collected
+evidence under `<out>/evidence/`.
+
+## Repository layout
+
+```
+samples/        C programs + manifests + oracles
+protections/    composable transforms + include/antirea.h
+src/
+  manifest.ts   manifest model and validation
+  build.ts      build + oracle gate
+  protections/  registry and techniques
+  rea/          MCP client, collectors, fake server
+  check/        anchored checkers + evaluation
+  score.ts      metrics and flags
+  report.ts     canonical JSON + Markdown
+  cli.ts        build / run / report / verify
+config/         lane and engine pins
+baseline/       labeled format fixture (not a measurement)
+docs/           scope, getting started, architecture, scorecard, techniques, design
+```
+
+## Safety scope
 
 Protections are for software you own or are authorized to test, and for
-education/research. This project ships no evasions of security products and no
-prebuilt binaries. See [docs/scope.md](docs/scope.md).
+education and research. This project ships **no** AV/EDR evasion, packers,
+sandbox fingerprinting, or prebuilt binaries, and no bypass of DRM or access
+control. Read [scope](docs/scope.md).
+
+## Development
+
+- `npm ci`, then `npm run verify`.
+- Tests build real samples with `cc`/`make`; no mocks for the build path.
+- Generated or protected binaries are never committed (enforced by
+  `scripts/check-no-binaries.mjs`).
+- Engine pins in `config/*.lock.json` are `unpinned` until a pinned container
+  run fills them; scorecards record the environment digest so results are only
+  compared at the same digest.
+
+See [architecture](docs/architecture.md) and the original
+[design](docs/design.md).
+
+## License
+
+MIT. See [LICENSE](LICENSE).

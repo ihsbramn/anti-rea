@@ -22,7 +22,17 @@ test('every technique id has a docs entry', () => {
 });
 
 test('relative documentation links resolve', () => {
-  for (const file of ['README.md', 'docs/scope.md', 'docs/scorecard.md', 'docs/techniques.md']) {
+  for (const file of [
+    'README.md',
+    'docs/index.md',
+    'docs/getting-started.md',
+    'docs/architecture.md',
+    'docs/scope.md',
+    'docs/scorecard.md',
+    'docs/techniques.md',
+    'docs/design.md',
+    'baseline/README.md',
+  ]) {
     const text = read(file);
     for (const match of text.matchAll(/\]\(([^)]+)\)/g)) {
       const target = match[1];
