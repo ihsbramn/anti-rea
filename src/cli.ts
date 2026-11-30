@@ -42,6 +42,7 @@ const OPTIONS = {
   seed: { type: 'string' },
   repeats: { type: 'string' },
   'samples-dir': { type: 'string' },
+  'allow-skipped': { type: 'boolean' },
 } as const;
 
 type Values = {
@@ -57,6 +58,7 @@ type Values = {
   seed?: string;
   repeats?: string;
   'samples-dir'?: string;
+  'allow-skipped'?: boolean;
 };
 
 function required(value: string | undefined, name: string): string {
@@ -345,7 +347,19 @@ async function cmdRun(values: Values): Promise<number> {
   await mkdir(outDir, { recursive: true });
   await writeFile(join(outDir, 'scorecard.json'), renderJson(card));
   await writeFile(join(outDir, 'scorecard.md'), renderMarkdown(card));
-  return anyRan ? 0 : 1;
+
+  return runExitCode(runs, values['allow-skipped'] === true);
+}
+
+/**
+ * An errored run always fails. A run that produced scores succeeds. A host
+ * with no provider may skip every run: that is honest, and `--allow-skipped`
+ * lets CI accept it — but a skip is never silently a success otherwise.
+ */
+export function runExitCode(runs: RunRecord[], allowSkipped: boolean): number {
+  if (runs.some((run) => run.status === 'errored')) return 1;
+  if (runs.some((run) => run.status === 'ran')) return 0;
+  return allowSkipped ? 0 : 1;
 }
 
 async function cmdReport(values: Values): Promise<number> {

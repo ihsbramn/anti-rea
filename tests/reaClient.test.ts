@@ -43,6 +43,11 @@ test('capability_unavailable maps to CapabilityUnavailableError', async () => {
   await expect(c.callTool('open_binary', {})).rejects.toBeInstanceOf(CapabilityUnavailableError);
 });
 
+test('provider-not-configured maps to a capability error', async () => {
+  const c = await client({ errors: { open_binary: { code: 'provider_not_configured' } } });
+  await expect(c.callTool('open_binary', {})).rejects.toBeInstanceOf(CapabilityUnavailableError);
+});
+
 test('probe reports unavailable tools', async () => {
   const c = await client({
     responses: {

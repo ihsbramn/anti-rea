@@ -76,6 +76,18 @@ function unwrap<T>(result: ToolResult): T {
   return result as T;
 }
 
+/**
+ * Codes that mean "this lane cannot run here", not "the call was wrong".
+ * They map to a skipped lane, never an errored run.
+ */
+function isCapabilityCode(code: string): boolean {
+  return (
+    code === 'capability_unavailable' ||
+    code === 'provider_unavailable' ||
+    /unavailable|not_configured|_missing$|unsupported|no_provider/.test(code)
+  );
+}
+
 function resultErrorCode(result: ToolResult): string | undefined {
   if (!result.isError) return undefined;
   const text = result.content?.[0]?.text;
@@ -135,7 +147,7 @@ export async function createReaClient(opts: ReaClientOptions): Promise<ReaClient
     const code = resultErrorCode(result);
     if (code) {
       const message = result.content?.[0]?.text ?? `${name} failed`;
-      if (code === 'capability_unavailable' || code === 'provider_unavailable') {
+      if (isCapabilityCode(code)) {
         throw new CapabilityUnavailableError(code, message);
       }
       throw new ToolError(code, message);

@@ -60,7 +60,8 @@ npm run antirea -- run \
 
 Omit `--rea fake`. Lanes whose engines are missing are reported under
 `## Skipped` with a reason and are excluded from scores — they are never
-counted as resistance.
+counted as resistance. Add `--allow-skipped` when a provider-less host should
+treat an all-skipped run as success rather than failure.
 
 ## Reading the scorecard
 
@@ -90,6 +91,7 @@ Full definitions: [scorecard](scorecard.md).
 | `--opt=<level>` | both `-O0` and `-O2` | Restrict to one optimization level. Use `--opt=-O2`. |
 | `--config` | `config` | Lane and engine pins. |
 | `--out` | `results/run` | Output directory. |
+| `--allow-skipped` | off | Exit 0 when every run was skipped for lack of an engine. Errored runs still exit 1. Used by CI on provider-less runners. |
 
 ## Troubleshooting
 
