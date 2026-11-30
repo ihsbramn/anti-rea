@@ -1,0 +1,37 @@
+import { execFileSync, spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { expect, test } from 'vitest';
+
+const script = fileURLToPath(new URL('../scripts/check-no-binaries.mjs', import.meta.url));
+const workflow = fileURLToPath(new URL('../.github/workflows/ci.yml', import.meta.url));
+
+function tempRepo(fileName: string, content: Buffer): string {
+  const dir = mkdtempSync(join(tmpdir(), 'antirea-repo-'));
+  execFileSync('git', ['init', '-q'], { cwd: dir });
+  writeFileSync(join(dir, fileName), content);
+  execFileSync('git', ['add', fileName], { cwd: dir });
+  return dir;
+}
+
+test('check-no-binaries rejects a tracked ELF', () => {
+  const dir = tempRepo('sample.bin', Buffer.from([0x7f, 0x45, 0x4c, 0x46, 0, 0, 0, 0]));
+  const result = spawnSync('node', [script, '--root', dir], { encoding: 'utf8' });
+  expect(result.status).not.toBe(0);
+  expect(result.stderr).toContain('sample.bin');
+});
+
+test('check-no-binaries accepts a source-only tree', () => {
+  const dir = tempRepo('main.c', Buffer.from('int main(void) { return 0; }\n'));
+  const result = spawnSync('node', [script, '--root', dir], { encoding: 'utf8' });
+  expect(result.status).toBe(0);
+});
+
+test('the CI workflow declares verify, l0 and l1 jobs', () => {
+  const yaml = readFileSync(workflow, 'utf8');
+  expect(yaml).toContain('verify:');
+  expect(yaml).toContain('l0:');
+  expect(yaml).toContain('l1:');
+});

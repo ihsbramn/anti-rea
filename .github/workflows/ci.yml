@@ -1,0 +1,51 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.22.1
+      - run: npm ci
+      - run: npm run verify
+
+  l0:
+    runs-on: ubuntu-24.04
+    needs: verify
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.22.1
+      - run: npm ci
+      - run: sudo apt-get update && sudo apt-get install -y build-essential
+      - name: L0a built-in lane
+        run: npm run antirea -- run --samples license-check,hash-router --matrix minimal --lanes L0a --out results/l0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scorecard-l0
+          path: results/l0
+
+  l1:
+    runs-on: ubuntu-24.04
+    needs: verify
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.22.1
+      - run: npm ci
+      - run: sudo apt-get update && sudo apt-get install -y build-essential
+      - name: L1 deep-static lane (real REA; skipped and reported when no provider is present)
+        run: npm run antirea -- run --samples license-check --matrix minimal --lanes L1 --out results/l1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scorecard-l1
+          path: results/l1
