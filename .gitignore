@@ -11,3 +11,4 @@ samples/**/out/
 baseline/evidence/
 session.md
 *.tgz
+design.md

@@ -175,8 +175,7 @@ control. Read [scope](docs/scope.md).
   run fills them; scorecards record the environment digest so results are only
   compared at the same digest.
 
-See [architecture](docs/architecture.md) and the original
-[design](docs/design.md).
+See [architecture](docs/architecture.md).
 
 ## License
 

@@ -30,7 +30,6 @@ test('relative documentation links resolve', () => {
     'docs/scope.md',
     'docs/scorecard.md',
     'docs/techniques.md',
-    'docs/design.md',
     'baseline/README.md',
   ]) {
     const text = read(file);
