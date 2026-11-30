@@ -14,7 +14,9 @@ export function constantForms(value: string): string[] {
     const parsed = Number.parseInt(hex[1], 16);
     forms.add(`0x${parsed.toString(16)}`);
     forms.add(`0x${parsed.toString(16).toUpperCase()}`);
-    forms.add(String(parsed));
+    // Small decimal values collide with immediates and stack offsets, so only
+    // multi-digit constants get a decimal spelling.
+    if (parsed >= 0x1000) forms.add(String(parsed));
   } else if (/^\d+$/.test(trimmed)) {
     forms.add(`0x${Number.parseInt(trimmed, 10).toString(16)}`);
   }

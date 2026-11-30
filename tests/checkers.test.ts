@@ -26,6 +26,17 @@ test('constant matches decimal spelling', () => {
   ).toBe(true);
 });
 
+test('small constants do not match bare decimal immediates', () => {
+  expect(
+    runChecker(
+      { type: 'constant-in-anchored-scope' },
+      '0x3',
+      'A',
+      corpus({ A: 'mov w0, #3' }),
+    ),
+  ).toBe(false);
+});
+
 test('constant does not match a larger constant', () => {
   expect(
     runChecker(

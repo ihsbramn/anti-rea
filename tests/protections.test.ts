@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -43,6 +43,29 @@ test('oracle failure rejects a transform', async () => {
     },
   };
   await expect(applyProtections(await input(), [broken], 1)).rejects.toBeInstanceOf(OracleFailed);
+});
+
+test('string-encrypt leaves ANTIREA_ANCHOR_ literals untouched', async () => {
+  const workDir = await mkdtemp(join(tmpdir(), 'antirea-anchor-'));
+  await mkdir(join(workDir, 'src'));
+  const source = [
+    'const char *a = ANTIREA_STR("ANTIREA_ANCHOR_keep");',
+    'const char *b = ANTIREA_STR("secret-value");',
+  ].join('\n');
+  await writeFile(join(workDir, 'src', 'main.c'), source);
+
+  const { stringEncrypt } = await import('../src/protections/techniques/string-encrypt.js');
+  await stringEncrypt.apply({
+    sampleDir: workDir,
+    workDir,
+    binary: '',
+    seed: 1,
+    extraCFlags: [],
+  });
+
+  const rewritten = await readFile(join(workDir, 'src', 'main.c'), 'utf8');
+  expect(rewritten).toContain('ANTIREA_STR("ANTIREA_ANCHOR_keep")');
+  expect(rewritten).not.toContain('"secret-value"');
 });
 
 test('unknown bundle errors', async () => {

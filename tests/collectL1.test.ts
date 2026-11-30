@@ -104,6 +104,16 @@ test('respects maxProcedures and marks exhausted', async () => {
   expect(corpus.anchorScopes.size).toBe(1);
 });
 
+test('a tiny byte budget marks exhausted without analyzing', async () => {
+  const { client, calls } = await setup(singleAnchor);
+  const corpus = await collectL1(client, '/tmp/sample', manifest('A'), {
+    maxProcedures: 25,
+    maxBytes: 5,
+  });
+  expect(corpus.exhausted).toBe(true);
+  expect(calls.some((call) => call.name === 'analyze_function')).toBe(false);
+});
+
 test('provider unavailable maps to a capability error, not an empty corpus', async () => {
   const { client } = await setup({ errors: { open_binary: { code: 'capability_unavailable' } } });
   await expect(

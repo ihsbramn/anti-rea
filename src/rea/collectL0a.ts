@@ -1,6 +1,7 @@
 import { open } from 'node:fs/promises';
 import type { Corpus, Manifest } from '../types.js';
 import type { ReaClient } from './client.js';
+import { limitationsOf } from './limitations.js';
 
 const COMMON = [
   'inspect_artifact',
@@ -54,9 +55,11 @@ export async function collectL0a(
 ): Promise<Corpus> {
   const tools = toolsFor(await magic(artifact));
   const parts: string[] = [];
+  let limitations = 0;
 
   for (const tool of tools) {
     const result = await client.callTool(tool, { path: artifact }, { timeoutMs: 60_000 });
+    limitations += limitationsOf(result);
     const record = result as { normalized_result?: unknown } | null;
     parts.push(JSON.stringify(record?.normalized_result ?? result));
   }
@@ -76,5 +79,6 @@ export async function collectL0a(
     collectedBytes: fileText.length,
     exhausted: false,
     notApplicable,
+    limitationsCount: limitations,
   };
 }

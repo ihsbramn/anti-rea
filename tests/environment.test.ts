@@ -33,7 +33,7 @@ test('loadConfig reads lanes, engine pins and the REA lock', async () => {
   const config = await loadConfig(root);
   expect(config.lanes.L1.tools).toEqual(['ghidra']);
   expect(config.lanes.L0a.tools).toEqual([]);
-  expect(config.engines.ghidra).toBe('11.x');
+  expect(config.engines.ghidra).toBe('unpinned');
   expect(config.rea.version).toBe('6.10.1');
-  expect(config.container.image).toBe('antirea/bench:0.1.0');
+  expect(config.container.image).toBe('antirea/bench:unpinned');
 });

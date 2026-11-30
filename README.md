@@ -14,7 +14,7 @@ high-confidence-but-wrong inferences.
 git clone <repo> && cd antirea
 npm ci
 npm run verify
-npm run antirea -- run --samples license-check --matrix minimal --lanes L0a --rea fake --out results/demo
+npm run antirea -- run --samples license-check --matrix minimal --lanes L1 --rea fake --out results/demo
 ```
 
 The last command writes `results/demo/scorecard.json` and `scorecard.md`. Use a

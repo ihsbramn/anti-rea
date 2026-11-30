@@ -16,7 +16,12 @@ import { collectL0b } from './rea/collectL0b.js';
 import { collectL1 } from './rea/collectL1.js';
 import { collectL2 } from './rea/collectL2.js';
 import { collectL2b } from './rea/collectL2b.js';
-import { CapabilityUnavailableError, createReaClient, type ReaClient } from './rea/client.js';
+import {
+  CapabilityUnavailableError,
+  createReaClient,
+  type CapabilityState,
+  type ReaClient,
+} from './rea/client.js';
 import { startFakeReaServer, type FakeReaConfig } from './rea/fakeServer.js';
 import { renderJson, renderMarkdown } from './report.js';
 import { scoreRuns } from './score.js';
@@ -119,11 +124,25 @@ function oracleCommand(manifest: Manifest, artifact: string): string[] {
   return manifest.oracle.cmd.map((token) => (token === '{binary}' ? artifact : token));
 }
 
+function laneRequiredTool(lane: LaneId): string | null {
+  switch (lane) {
+    case 'L1':
+      return 'open_binary';
+    case 'L2':
+      return 'start_rizin_debug_session';
+    case 'L2b':
+      return 'capture_process_scenario';
+    default:
+      return null;
+  }
+}
+
 async function collectForLane(
   lane: LaneId,
   client: ReaClient,
   artifact: string,
   manifest: Manifest,
+  budget: { maxProcedures: number; maxBytes: number },
 ): Promise<Corpus> {
   switch (lane) {
     case 'L0a':
@@ -131,7 +150,7 @@ async function collectForLane(
     case 'L0b':
       return collectL0b(client, artifact, manifest);
     case 'L1':
-      return collectL1(client, artifact, manifest, { maxProcedures: 25, maxBytes: 2_000_000 });
+      return collectL1(client, artifact, manifest, budget);
     case 'L2':
       return collectL2(client, artifact, manifest, {
         command: oracleCommand(manifest, artifact),
@@ -163,31 +182,49 @@ function record(
 async function cmdRun(values: Values): Promise<number> {
   const samples = split(values.samples) ?? ['license-check'];
   const bundles = split(values.matrix) ?? ['minimal'];
+  if (!bundles.includes('baseline')) bundles.push('baseline');
   const lanes = parseLanes(values.lanes);
-  const repeats = Number(values.repeats ?? 1);
+  const optLevels: OptLevel[] = values.opt ? [values.opt as OptLevel] : ['-O0', '-O2'];
+  const repeats = Number(values.repeats ?? 3);
+  if (!Number.isFinite(repeats) || repeats < 1) {
+    throw new Error('--repeats must be a positive integer');
+  }
   const seed = Number(values.seed ?? 1);
+  if (!Number.isFinite(seed)) throw new Error('--seed must be a number');
   const outDir = values.out ?? 'results/run';
+  const budget = { maxProcedures: 25, maxBytes: 2_000_000 };
 
   const config = await loadConfig(values.config ?? 'config');
   const digest = environmentDigest(config);
 
-  const specs = expandMatrix({ samples, bundles, lanes, repeats, optLevels: ['-O2'] });
+  const specs = expandMatrix({ samples, bundles, lanes, repeats, optLevels });
   const runs: RunRecord[] = [];
+  let anyRan = false;
+
+  await mkdir(join(outDir, 'evidence'), { recursive: true });
 
   for (const spec of specs) {
     const sampleDir = join(samplesDir(values), spec.sample);
     const started = Date.now();
-    let binary: string;
 
+    let manifest: Manifest;
+    let applied: { binary: string; sourceSha256: string };
     try {
-      const manifest = await loadManifest(sampleDir);
+      manifest = await loadManifest(sampleDir);
       const work = await mkdtemp(join(tmpdir(), 'antirea-run-'));
-      const applied = await applyBundle(
+      applied = await applyBundle(
         { sampleDir, outDir: join(work, 'protected'), optLevel: spec.optLevel },
         spec.bundle,
         seed,
       );
-      binary = applied.binary;
+      if (
+        manifest.source_sha256 !== 'computed-at-build' &&
+        manifest.source_sha256 !== applied.sourceSha256
+      ) {
+        throw new Error(
+          `source digest mismatch for ${spec.sample}: manifest ${manifest.source_sha256} != build ${applied.sourceSha256}`,
+        );
+      }
     } catch (error) {
       runs.push(
         record(
@@ -203,7 +240,6 @@ async function cmdRun(values: Values): Promise<number> {
       continue;
     }
 
-    const manifest = await loadManifest(sampleDir);
     const fake =
       values.rea === 'fake'
         ? await startFakeReaServer(fakeConfigFor(manifest))
@@ -227,14 +263,57 @@ async function cmdRun(values: Values): Promise<number> {
       return original(name, args, opts);
     }) as ReaClient['callTool'];
 
+    let probe: Record<string, CapabilityState> | null = null;
     try {
-      const corpus = await collectForLane(spec.lane, client, binary, manifest);
+      probe = await client.probeCapabilities();
+    } catch {
+      probe = null;
+    }
+
+    const required = laneRequiredTool(spec.lane);
+    if (probe !== null && required !== null && probe[required] === 'unavailable') {
+      runs.push(
+        record(
+          spec,
+          'skipped',
+          digest,
+          config.rea,
+          [],
+          { wallMs: Date.now() - started, toolCalls, resultBytes: 0 },
+          `lane ${spec.lane} requires ${required}`,
+        ),
+      );
+      await client.close();
+      continue;
+    }
+
+    try {
+      const corpus = await collectForLane(spec.lane, client, applied.binary, manifest, budget);
       const facts = manifest.facts.map((fact) => evaluateFact(fact, manifest.decoys, corpus));
+
+      const evidenceName = `${spec.sample}_${spec.bundle}_${spec.lane}_${spec.optLevel}_${spec.repeat}.json`;
+      await writeFile(
+        join(outDir, 'evidence', evidenceName),
+        JSON.stringify(
+          {
+            anchors: Object.fromEntries(corpus.anchorScopes),
+            fileText: corpus.fileText,
+            collectedBytes: corpus.collectedBytes,
+            exhausted: corpus.exhausted,
+            limitationsCount: corpus.limitationsCount ?? 0,
+          },
+          null,
+          2,
+        ),
+      );
+
+      anyRan = true;
       runs.push(
         record(spec, 'ran', digest, config.rea, facts, {
           wallMs: Date.now() - started,
           toolCalls,
           resultBytes: corpus.collectedBytes,
+          limitationsCount: corpus.limitationsCount ?? 0,
         }),
       );
     } catch (error) {
@@ -255,11 +334,18 @@ async function cmdRun(values: Values): Promise<number> {
     }
   }
 
-  const card = scoreRuns(runs, { environmentDigest: digest, rea: config.rea });
+  const card = scoreRuns(runs, {
+    environmentDigest: digest,
+    rea: config.rea,
+    seed,
+    repeats,
+    optLevels,
+    budgets: budget,
+  });
   await mkdir(outDir, { recursive: true });
   await writeFile(join(outDir, 'scorecard.json'), renderJson(card));
   await writeFile(join(outDir, 'scorecard.md'), renderMarkdown(card));
-  return 0;
+  return anyRan ? 0 : 1;
 }
 
 async function cmdReport(values: Values): Promise<number> {

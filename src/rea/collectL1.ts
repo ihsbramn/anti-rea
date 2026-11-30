@@ -1,5 +1,6 @@
 import type { Corpus, Manifest } from '../types.js';
 import type { ReaClient } from './client.js';
+import { limitationsOf } from './limitations.js';
 
 export interface L1Budget {
   maxProcedures: number;
@@ -47,6 +48,7 @@ export async function collectL1(
   let collectedBytes = 0;
   let procedures = 0;
   let exhausted = false;
+  let limitations = 0;
 
   await client.callTool(
     'open_binary',
@@ -68,6 +70,11 @@ export async function collectL1(
 
       const search = await client.callTool('search_strings', { pattern: anchor });
       collectedBytes += bytes(search);
+      limitations += limitationsOf(search);
+      if (collectedBytes >= budget.maxBytes) {
+        exhausted = true;
+        break;
+      }
 
       const seen = new Set<string>();
       const parts: string[] = [];
@@ -78,6 +85,11 @@ export async function collectL1(
 
         const refs = await client.callTool('xrefs', { address });
         collectedBytes += bytes(refs);
+        limitations += limitationsOf(refs);
+        if (collectedBytes >= budget.maxBytes) {
+          exhausted = true;
+          break;
+        }
 
         for (const ref of arrayField(refs, 'references')) {
           const record = ref as { procedure?: unknown; address?: unknown } | null;
@@ -100,6 +112,7 @@ export async function collectL1(
           });
           procedures += 1;
           collectedBytes += bytes(analysis);
+          limitations += limitationsOf(analysis);
           seen.add(procedure);
           parts.push(textOf(analysis));
         }
@@ -113,5 +126,5 @@ export async function collectL1(
     await client.callTool('close_binary', {}).catch(() => {});
   }
 
-  return { anchorScopes, fileText: '', collectedBytes, exhausted };
+  return { anchorScopes, fileText: '', collectedBytes, exhausted, limitationsCount: limitations };
 }

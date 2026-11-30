@@ -1,14 +1,14 @@
 {
   "engines": {
-    "ghidra": "11.x",
-    "jdk": "21",
-    "objdump": "GNU Binutils 2.42",
-    "rizin": "0.7.4",
-    "gcc": "13",
+    "ghidra": "unpinned",
+    "jdk": "unpinned",
+    "objdump": "unpinned",
+    "rizin": "unpinned",
+    "gcc": "unpinned",
     "node": "24.22.1"
   },
   "container": {
-    "image": "antirea/bench:0.1.0",
-    "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+    "image": "antirea/bench:unpinned",
+    "digest": "sha256:unpinned"
   }
 }

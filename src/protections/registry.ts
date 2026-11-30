@@ -39,6 +39,7 @@ export interface ApplyInput {
 export interface ApplyResult {
   binary: string;
   applied: string[];
+  sourceSha256: string;
 }
 
 export const TECHNIQUE_IDS = [
@@ -153,7 +154,11 @@ export async function applyProtections(
     );
   }
 
-  return { binary: built.binary, applied: protections.map((p) => p.id) };
+  return {
+    binary: built.binary,
+    applied: protections.map((p) => p.id),
+    sourceSha256: built.sourceSha256,
+  };
 }
 
 export async function applyBundle(

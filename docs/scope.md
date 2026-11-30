@@ -17,6 +17,9 @@ analysis confidently wrong.
 - Bypassing DRM, anti-cheat, or access control (this project is the protection side,
   not the bypass side).
 
+Safety scope: protections for software you own or are authorized to test; no
+AV/EDR evasion, packers, or sandbox fingerprinting; no committed binaries.
+
 ## Repository rules
 
 - Sample programs print their observations (for example `tracer detected`); they do

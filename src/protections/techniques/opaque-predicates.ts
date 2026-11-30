@@ -1,3 +1,10 @@
-import { flagTechnique } from './flag.js';
+import type { Protection } from '../registry.js';
 
-export const opaquePredicates = flagTechnique('opaque-predicates', 'ANTIREA_OPAQUE');
+/** Seeded opaque predicate: the branch constant depends on the run seed. */
+export const opaquePredicates: Protection = {
+  id: 'opaque-predicates',
+  stage: 'source',
+  async apply(ctx) {
+    ctx.extraCFlags.push('-DANTIREA_OPAQUE=1', `-DANTIREA_SEED=${ctx.seed}`);
+  },
+};

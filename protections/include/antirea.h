@@ -9,6 +9,10 @@
 
 #define ANTIREA_STR(s) (s)
 
+#ifndef ANTIREA_SEED
+#define ANTIREA_SEED 0
+#endif
+
 /* Junk bytes: a branch over non-code bytes, executed once per use. */
 #ifdef ANTIREA_JUNK
 #if defined(__aarch64__)
@@ -28,7 +32,8 @@
 #ifdef ANTIREA_OPAQUE
 #define ANTIREA_OPAQUE()                                                          \
   do {                                                                            \
-    volatile unsigned long antirea_k = 0xA5A5UL;                                  \
+    volatile unsigned long antirea_k =                                            \
+        ((unsigned long)(ANTIREA_SEED) * 0x9E3779B1UL) ^ 0xA5A5UL;                \
     if (((antirea_k * 3UL) + 7UL) % 2UL == 0UL) {                                 \
       antirea_k ^= 0UL;                                                           \
     }                                                                             \

@@ -1,6 +1,7 @@
 import type { Corpus, Manifest } from '../types.js';
 import { corpusFromText } from './anchorWindow.js';
 import type { ReaClient } from './client.js';
+import { limitationsOf } from './limitations.js';
 
 export interface L2bOptions {
   command: string[];
@@ -29,6 +30,7 @@ export async function collectL2b(
   const text = `${stdout}\n${JSON.stringify(result ?? '')}`;
 
   const corpus = corpusFromText(text, manifest);
+  corpus.limitationsCount = limitationsOf(result);
   corpus.notApplicable = new Set(
     manifest.facts
       .filter((fact) => fact.lanes !== undefined && !fact.lanes.includes('L2b'))

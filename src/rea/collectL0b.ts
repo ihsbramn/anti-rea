@@ -1,5 +1,6 @@
 import type { Corpus, Manifest } from '../types.js';
 import { CapabilityUnavailableError, type ReaClient } from './client.js';
+import { limitationsOf } from './limitations.js';
 
 function textOf(result: unknown): string {
   const record = result as Record<string, unknown> | null;
@@ -21,11 +22,13 @@ export async function collectL0b(
 ): Promise<Corpus> {
   const outputs: string[] = [];
   let available = 0;
+  let limitations = 0;
 
   async function attempt(tool: string, args: Record<string, unknown>): Promise<void> {
     try {
       const result = await client.callTool(tool, { path: artifact, ...args }, { timeoutMs: 60_000 });
       available += 1;
+      limitations += limitationsOf(result);
       outputs.push(textOf(result));
     } catch (error) {
       if (error instanceof CapabilityUnavailableError) return;
@@ -62,5 +65,6 @@ export async function collectL0b(
     fileText: text,
     collectedBytes: text.length,
     exhausted: false,
+    limitationsCount: limitations,
   };
 }

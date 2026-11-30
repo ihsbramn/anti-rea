@@ -64,7 +64,8 @@ int main(void) {
     return 1;
   }
 #ifdef ANTIREA_INTEGRITY
-  if (kBlob[0] != 0x12) {
+  volatile unsigned char guard = kBlob[0];
+  if (guard != 0x12) {
     printf(ANTIREA_STR("tampered\n"));
     return 1;
   }

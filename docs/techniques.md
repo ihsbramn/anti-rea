@@ -21,8 +21,9 @@ seeded XOR-encrypted byte arrays plus a runtime decode. Literals beginning
 ## opaque-predicates
 
 Source-stage. Enables `ANTIREA_OPAQUE()`, a volatile-dependent branch that the
-optimizer cannot constant-fold. It adds real branching that a decompiler must
-still represent. It does not change the program's observable behavior.
+optimizer cannot constant-fold. Its constant is derived from the run seed, so
+different seeds produce different binaries and the same seed reproduces. It
+does not change the program's observable behavior.
 
 ## junk-bytes
 
@@ -40,8 +41,9 @@ are affected, and the per-sample scorecard exposes that. A full LLVM pass is v2.
 ## integrity
 
 Source-stage. Enables `ANTIREA_INTEGRITY`, an additional self-check in
-`integrity-guarded` that compares a blob's first byte. A modified blob prints
-`tampered`. It reports, never evades.
+`integrity-guarded` that reads a blob's first byte through a `volatile` guard
+(so the check survives `-O2`). A modified blob prints `tampered`. It reports,
+never evades.
 
 ## anti-debug
 

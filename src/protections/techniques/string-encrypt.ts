@@ -69,7 +69,8 @@ export const stringEncrypt: Protection = {
       const source = await readFile(file, 'utf8');
       const blocks: string[] = [];
 
-      const rewritten = source.replace(MACRO, (_match, literal: string) => {
+      const rewritten = source.replace(MACRO, (match, literal: string) => {
+        if (literal.startsWith('ANTIREA_ANCHOR_')) return match;
         const plaintext = decodeCLiteral(literal);
         const key = ((ctx.seed * 131 + counter * 17) % 255) + 1;
         blocks.push(decoderBlock(counter, plaintext, key));

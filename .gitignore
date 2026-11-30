@@ -8,3 +8,4 @@ results/*
 *.o
 samples/**/build/
 samples/**/out/
+baseline/evidence/

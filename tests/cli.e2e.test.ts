@@ -26,7 +26,8 @@ test('run --rea fake produces scorecard.json and scorecard.md', async () => {
   expect(existsSync(join(out, 'scorecard.json'))).toBe(true);
   const markdown = await readFile(join(out, 'scorecard.md'), 'utf8');
   expect(markdown).toContain('license-check');
-  expect(markdown).toMatch(/\| license-check \| minimal \| L1 \| 1\.000 \|/);
+  expect(markdown).toMatch(/\| license-check \| baseline \| L1 \| -O0 \|/);
+  expect(markdown).toMatch(/\| license-check \| minimal \| L1 \| -O2 \| 1\.000 \|/);
   expect(markdown).not.toContain('## Skipped');
 });
 

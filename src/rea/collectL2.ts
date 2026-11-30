@@ -1,6 +1,7 @@
 import type { Corpus, Manifest } from '../types.js';
 import { corpusFromText } from './anchorWindow.js';
 import type { ReaClient } from './client.js';
+import { limitationsOf } from './limitations.js';
 
 export interface L2Options {
   /** Oracle command; index 0 may be `{binary}`. */
@@ -27,6 +28,7 @@ export async function collectL2(
 ): Promise<Corpus> {
   const timeoutMs = opts.timeoutMs ?? 120_000;
   const outputs: string[] = [];
+  let limitations = 0;
 
   await client.callTool('start_rizin_debug_session', { path: artifact }, { timeoutMs });
 
@@ -37,13 +39,17 @@ export async function collectL2(
       { command: args ? `doo ${args}` : 'doo' },
       { timeoutMs },
     );
+    limitations += limitationsOf(run);
     outputs.push(textOf(run));
 
     const status = await client.callTool('rizin_debug_session_status', {}, { timeoutMs });
+    limitations += limitationsOf(status);
     outputs.push(textOf(status));
   } finally {
     await client.callTool('close_rizin_debug_session', {}).catch(() => {});
   }
 
-  return corpusFromText(outputs.join('\n'), manifest);
+  const corpus = corpusFromText(outputs.join('\n'), manifest);
+  corpus.limitationsCount = limitations;
+  return corpus;
 }

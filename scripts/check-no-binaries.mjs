@@ -26,7 +26,16 @@ function binaryKind(bytes) {
   if (bytes[0] === 0x4d && bytes[1] === 0x5a) return 'PE';
   const be = bytes.readUInt32BE(0);
   const le = bytes.readUInt32LE(0);
-  if (be === 0xfeedfacf || le === 0xfeedfacf || be === 0xcafebabe || le === 0xcafebabe) {
+  if (
+    be === 0xfeedfacf ||
+    le === 0xfeedfacf ||
+    be === 0xfeedface ||
+    le === 0xfeedface ||
+    be === 0xcefaedfe ||
+    le === 0xcefaedfe ||
+    be === 0xcafebabe ||
+    le === 0xcafebabe
+  ) {
     return 'Mach-O';
   }
   return null;

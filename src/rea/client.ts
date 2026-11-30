@@ -36,13 +36,15 @@ export interface CallOptions {
   timeoutMs?: number;
 }
 
+export type CapabilityState = 'available' | 'unavailable' | 'unknown';
+
 export interface ReaClient {
   callTool<T = unknown>(
     name: string,
     args: Record<string, unknown>,
     opts?: CallOptions,
   ): Promise<T>;
-  probeCapabilities(): Promise<Record<string, 'available' | 'unavailable'>>;
+  probeCapabilities(): Promise<Record<string, CapabilityState>>;
   close(): Promise<void>;
 }
 
@@ -151,9 +153,14 @@ export async function createReaClient(opts: ReaClientOptions): Promise<ReaClient
           {},
         );
         const capabilities = result?.capabilities ?? {};
-        const out: Record<string, 'available' | 'unavailable'> = {};
+        const out: Record<string, CapabilityState> = {};
         for (const tool of CAPABILITY_TOOLS) {
-          out[tool] = capabilities[tool] === true ? 'available' : 'unavailable';
+          out[tool] =
+            capabilities[tool] === true
+              ? 'available'
+              : capabilities[tool] === false
+                ? 'unavailable'
+                : 'unknown';
         }
         return out;
       } catch (error) {

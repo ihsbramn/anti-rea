@@ -1,8 +1,10 @@
 # AntiRea scorecard
 
-Environment: `sha256:dc427d77e8fe4e7c877684b7fdce3ff7d0608e43eec65f0512be8da8a0bb962e`
-REA: 6.10.1 (`sha256:0000000000000000000000000000000000000000000000000000000000000000`)
+Environment: `sha256:49c70312169a156e8e5fb27df262b1db2c23083ce2946bae87ac5fde2d8fa79c`
+REA: 6.10.1 (`sha256:unpinned`)
+Seed: 1 · repeats: 1 · opt levels: -O2 · budget: 25 procedures / 2000000 bytes
 
-| sample | bundle | lane | coverage | resistance | risk | anchoring | unresolved | runs | flags |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| license-check | minimal | L1 | 1.000 | 0.000 | 0.000 | 1.000 | 0 | 1 |  |
+| sample | bundle | lane | opt | coverage | Δcov | resistance | risk | anchoring | examined | stability | unresolved | runs | flags |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| license-check | baseline | L1 | -O2 | 1.000 | n/a | 0.000 | 0.000 | 1.000 | 1.000 | n/a | 0 | 1 |  |
+| license-check | minimal | L1 | -O2 | 1.000 | 0.000 | 0.000 | 0.000 | 1.000 | 1.000 | n/a | 0 | 1 |  |

@@ -25,26 +25,31 @@ export function renderMarkdown(card: Scorecard): string {
     '',
     `Environment: \`${card.environmentDigest}\``,
     `REA: ${card.rea.version} (\`${card.rea.digest}\`)`,
+    `Seed: ${card.meta.seed} · repeats: ${card.meta.repeats} · opt levels: ${card.meta.optLevels.join(
+      ', ',
+    )} · budget: ${card.meta.budgets.maxProcedures} procedures / ${card.meta.budgets.maxBytes} bytes`,
     '',
-    '| sample | bundle | lane | coverage | resistance | risk | anchoring | unresolved | runs | flags |',
-    '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
+    '| sample | bundle | lane | opt | coverage | Δcov | resistance | risk | anchoring | examined | stability | unresolved | runs | flags |',
+    '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
   ];
 
   for (const row of card.rows) {
     lines.push(
-      `| ${row.sample} | ${row.bundle} | ${row.lane} | ${number(row.coverage)} | ${number(
-        row.resistance,
-      )} | ${number(row.risk)} | ${number(row.anchoringRate)} | ${row.unresolvedFacts} | ${
-        row.runs
-      } | ${row.flags.join(', ')} |`,
+      `| ${row.sample} | ${row.bundle} | ${row.lane} | ${row.optLevel} | ${number(
+        row.coverage,
+      )} | ${number(row.coverageDelta)} | ${number(row.resistance)} | ${number(
+        row.risk,
+      )} | ${number(row.anchoringRate)} | ${number(row.examinedRate)} | ${number(
+        row.stability,
+      )} | ${row.unresolvedFacts} | ${row.runs} | ${row.flags.join(', ')} |`,
     );
   }
 
   if (card.skipped.length > 0) {
-    lines.push('', '## Skipped', '', '| sample | bundle | lane | reason |', '| --- | --- | --- | --- |');
+    lines.push('', '## Skipped', '', '| sample | bundle | lane | opt | reason |', '| --- | --- | --- | --- | --- |');
     for (const entry of card.skipped) {
       lines.push(
-        `| ${entry.spec.sample} | ${entry.spec.bundle} | ${entry.spec.lane} | ${entry.reason} |`,
+        `| ${entry.spec.sample} | ${entry.spec.bundle} | ${entry.spec.lane} | ${entry.spec.optLevel} | ${entry.reason} |`,
       );
     }
   }
