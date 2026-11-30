@@ -1,0 +1,34 @@
+{
+  "sample": "state-machine",
+  "source_sha256": "computed-at-build",
+  "build": { "compiler": "cc", "flags": ["-O0", "-O2"], "platform": "native" },
+  "oracle": { "cmd": ["{binary}"], "expect": "state: done" },
+  "facts": [
+    {
+      "id": "final-state",
+      "kind": "constant",
+      "value": "0x3",
+      "anchor": "ANTIREA_ANCHOR_state_machine_final",
+      "anchor_scope": "function",
+      "checker": { "type": "constant-in-anchored-scope" }
+    },
+    {
+      "id": "done-string",
+      "kind": "string",
+      "value": "state: done",
+      "anchor": "ANTIREA_ANCHOR_state_machine_final",
+      "anchor_scope": "function",
+      "checker": { "type": "literal-near-anchor", "window": 400 }
+    }
+  ],
+  "decoys": [
+    {
+      "id": "near-state",
+      "kind": "constant",
+      "value": "0x4",
+      "anchor": "ANTIREA_ANCHOR_state_machine_final",
+      "anchor_scope": "function",
+      "checker": { "type": "constant-in-anchored-scope" }
+    }
+  ]
+}

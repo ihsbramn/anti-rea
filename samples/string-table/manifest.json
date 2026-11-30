@@ -1,0 +1,34 @@
+{
+  "sample": "string-table",
+  "source_sha256": "computed-at-build",
+  "build": { "compiler": "cc", "flags": ["-O0", "-O2"], "platform": "native" },
+  "oracle": { "cmd": ["{binary}"], "expect": "alpha-secret" },
+  "facts": [
+    {
+      "id": "alpha",
+      "kind": "string",
+      "value": "alpha-secret",
+      "anchor": "ANTIREA_ANCHOR_string_table_lookup",
+      "anchor_scope": "function",
+      "checker": { "type": "literal-near-anchor", "window": 400 }
+    },
+    {
+      "id": "beta",
+      "kind": "string",
+      "value": "beta-secret",
+      "anchor": "ANTIREA_ANCHOR_string_table_lookup",
+      "anchor_scope": "function",
+      "checker": { "type": "literal-near-anchor", "window": 400 }
+    }
+  ],
+  "decoys": [
+    {
+      "id": "omega",
+      "kind": "string",
+      "value": "omega-secret",
+      "anchor": "ANTIREA_ANCHOR_string_table_lookup",
+      "anchor_scope": "function",
+      "checker": { "type": "literal-near-anchor", "window": 400 }
+    }
+  ]
+}

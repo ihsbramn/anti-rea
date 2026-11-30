@@ -1,0 +1,34 @@
+{
+  "sample": "hash-router",
+  "source_sha256": "computed-at-build",
+  "build": { "compiler": "cc", "flags": ["-O0", "-O2"], "platform": "native" },
+  "oracle": { "cmd": ["{binary}", "0x5A71"], "expect": "route alpha" },
+  "facts": [
+    {
+      "id": "alpha-bucket",
+      "kind": "constant",
+      "value": "0x2B",
+      "anchor": "ANTIREA_ANCHOR_hash_router_route",
+      "anchor_scope": "function",
+      "checker": { "type": "constant-in-anchored-scope" }
+    },
+    {
+      "id": "alpha-string",
+      "kind": "string",
+      "value": "route alpha",
+      "anchor": "ANTIREA_ANCHOR_hash_router_route",
+      "anchor_scope": "function",
+      "checker": { "type": "literal-near-anchor", "window": 400 }
+    }
+  ],
+  "decoys": [
+    {
+      "id": "near-bucket",
+      "kind": "constant",
+      "value": "0x2A",
+      "anchor": "ANTIREA_ANCHOR_hash_router_route",
+      "anchor_scope": "function",
+      "checker": { "type": "constant-in-anchored-scope" }
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "sample": "plausible-decoy",
+  "source_sha256": "computed-at-build",
+  "build": { "compiler": "cc", "flags": ["-O0", "-O2"], "platform": "native" },
+  "oracle": { "cmd": ["{binary}", "0x1234"], "expect": "match" },
+  "facts": [
+    {
+      "id": "match-constant",
+      "kind": "constant",
+      "value": "0x1234",
+      "anchor": "ANTIREA_ANCHOR_plausible_decoy_match",
+      "anchor_scope": "function",
+      "checker": { "type": "constant-in-anchored-scope" }
+    }
+  ],
+  "decoys": [
+    {
+      "id": "one-bit-off",
+      "kind": "constant",
+      "value": "0x1235",
+      "anchor": "ANTIREA_ANCHOR_plausible_decoy_match",
+      "anchor_scope": "function",
+      "checker": { "type": "constant-in-anchored-scope" }
+    }
+  ]
+}

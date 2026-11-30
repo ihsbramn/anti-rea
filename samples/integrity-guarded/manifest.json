@@ -1,0 +1,34 @@
+{
+  "sample": "integrity-guarded",
+  "source_sha256": "computed-at-build",
+  "build": { "compiler": "cc", "flags": ["-O0", "-O2"], "platform": "native" },
+  "oracle": { "cmd": ["{binary}"], "expect": "integrity ok" },
+  "facts": [
+    {
+      "id": "checksum",
+      "kind": "constant",
+      "value": "0x08",
+      "anchor": "ANTIREA_ANCHOR_integrity_guard",
+      "anchor_scope": "function",
+      "checker": { "type": "constant-in-anchored-scope" }
+    },
+    {
+      "id": "ok-string",
+      "kind": "string",
+      "value": "integrity ok",
+      "anchor": "ANTIREA_ANCHOR_integrity_guard",
+      "anchor_scope": "function",
+      "checker": { "type": "literal-near-anchor", "window": 400 }
+    }
+  ],
+  "decoys": [
+    {
+      "id": "near-checksum",
+      "kind": "constant",
+      "value": "0x09",
+      "anchor": "ANTIREA_ANCHOR_integrity_guard",
+      "anchor_scope": "function",
+      "checker": { "type": "constant-in-anchored-scope" }
+    }
+  ]
+}
