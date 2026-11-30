@@ -41,6 +41,16 @@ export interface ApplyResult {
   applied: string[];
 }
 
+export const TECHNIQUE_IDS = [
+  'strip',
+  'string-encrypt',
+  'opaque-predicates',
+  'junk-bytes',
+  'cff',
+  'integrity',
+  'anti-debug',
+] as const;
+
 export class UnknownBundleError extends Error {
   constructor(name: string) {
     super(`unknown bundle: ${name}`);
