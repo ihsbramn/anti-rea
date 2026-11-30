@@ -62,7 +62,8 @@ jobs:
         run: npm run antirea -- run --samples license-check --matrix minimal --lanes L1 --allow-skipped --out results/l1
       - name: Record provider-less skip
         if: steps.provider.outputs.available != 'true'
-        run: echo "L1 deep static skipped: no Ghidra, Hopper, IDA or Kuna provider on this runner."
+        run: |
+          echo "L1 deep static skipped: no Ghidra, Hopper, IDA or Kuna provider on this runner."
 
       - uses: actions/upload-artifact@v4
         with:

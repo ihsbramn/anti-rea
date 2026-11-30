@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
+import { parse } from 'yaml';
 
 const script = fileURLToPath(new URL('../scripts/check-no-binaries.mjs', import.meta.url));
 const workflow = fileURLToPath(new URL('../.github/workflows/ci.yml', import.meta.url));
@@ -29,9 +30,10 @@ test('check-no-binaries accepts a source-only tree', () => {
   expect(result.status).toBe(0);
 });
 
-test('the CI workflow declares verify, l0 and l1 jobs', () => {
+test('the CI workflow is valid YAML and declares verify, l0 and l1 jobs', () => {
   const yaml = readFileSync(workflow, 'utf8');
-  expect(yaml).toContain('verify:');
-  expect(yaml).toContain('l0:');
-  expect(yaml).toContain('l1:');
+  const document = parse(yaml) as { jobs?: Record<string, unknown> };
+  expect(Object.keys(document.jobs ?? {})).toEqual(
+    expect.arrayContaining(['verify', 'l0', 'l1']),
+  );
 });
