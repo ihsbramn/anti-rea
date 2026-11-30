@@ -9,3 +9,4 @@ results/*
 samples/**/build/
 samples/**/out/
 baseline/evidence/
+session.md
