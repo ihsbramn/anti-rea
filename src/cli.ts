@@ -14,6 +14,8 @@ import { applyBundle } from './protections/registry.js';
 import { collectL0a } from './rea/collectL0a.js';
 import { collectL0b } from './rea/collectL0b.js';
 import { collectL1 } from './rea/collectL1.js';
+import { collectL2 } from './rea/collectL2.js';
+import { collectL2b } from './rea/collectL2b.js';
 import { CapabilityUnavailableError, createReaClient, type ReaClient } from './rea/client.js';
 import { startFakeReaServer, type FakeReaConfig } from './rea/fakeServer.js';
 import { renderJson, renderMarkdown } from './report.js';
@@ -113,6 +115,10 @@ function fakeConfigFor(manifest: Manifest): FakeReaConfig {
   };
 }
 
+function oracleCommand(manifest: Manifest, artifact: string): string[] {
+  return manifest.oracle.cmd.map((token) => (token === '{binary}' ? artifact : token));
+}
+
 async function collectForLane(
   lane: LaneId,
   client: ReaClient,
@@ -126,6 +132,14 @@ async function collectForLane(
       return collectL0b(client, artifact, manifest);
     case 'L1':
       return collectL1(client, artifact, manifest, { maxProcedures: 25, maxBytes: 2_000_000 });
+    case 'L2':
+      return collectL2(client, artifact, manifest, {
+        command: oracleCommand(manifest, artifact),
+      });
+    case 'L2b':
+      return collectL2b(client, artifact, manifest, {
+        command: oracleCommand(manifest, artifact),
+      });
     default:
       throw new CapabilityUnavailableError(
         'capability_unavailable',

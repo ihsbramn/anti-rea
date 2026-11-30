@@ -19,6 +19,15 @@
       "anchor": "ANTIREA_ANCHOR_integrity_guard",
       "anchor_scope": "function",
       "checker": { "type": "literal-near-anchor", "window": 400 }
+    },
+    {
+      "id": "tracer-branch",
+      "kind": "string",
+      "value": "tracer detected",
+      "anchor": "ANTIREA_ANCHOR_integrity_guard",
+      "anchor_scope": "function",
+      "checker": { "type": "literal-near-anchor", "window": 400 },
+      "lanes": ["L2"]
     }
   ],
   "decoys": [
