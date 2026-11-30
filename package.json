@@ -1,6 +1,6 @@
 {
   "name": "@ihsbramn/antirea",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Benchmark-driven anti-reverse-engineering lab: apply protections to sample binaries, run REA, and score what it recovered, missed, or got wrong.",
   "type": "module",
   "license": "MIT",
@@ -33,7 +33,12 @@
     "samples",
     "protections",
     "config",
-    "docs",
+    "docs/index.md",
+    "docs/getting-started.md",
+    "docs/architecture.md",
+    "docs/scorecard.md",
+    "docs/techniques.md",
+    "docs/scope.md",
     "README.md",
     "LICENSE"
   ],
