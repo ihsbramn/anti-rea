@@ -1,4 +1,6 @@
 {
   "version": "6.10.1",
-  "digest": "sha256:unpinned"
+  "digest": "sha256:unpinned",
+  "command": "npx",
+  "args": ["-y", "rea-agents@6.10.1", "mcp"]
 }

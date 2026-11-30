@@ -164,7 +164,9 @@ never look like resistance.
 `config/lanes.yaml` describes required tools. The CLI probes capabilities
 before collecting; an explicitly unavailable engine skips the lane with a
 reason. Trial-and-error capability errors from collectors are also recorded as
-`skipped`. Skipped runs are listed separately and contribute no score.
+`skipped`. Skipped runs are listed separately and contribute no score. The
+analyzer itself is any REA-compatible MCP server; the default command is in
+`config/rea.lock.json` and can be replaced per run with `--rea-command`.
 
 ## Determinism
 

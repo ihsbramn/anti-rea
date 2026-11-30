@@ -28,6 +28,10 @@ const enginesSchema = z.object({
 const reaSchema = z.object({
   version: z.string().min(1),
   digest: z.string().min(1),
+  /** Executable for the REA-compatible MCP server. */
+  command: z.string().min(1),
+  /** Arguments passed to the command. */
+  args: z.array(z.string()),
 });
 
 export interface LaneConfig {
@@ -38,7 +42,12 @@ export interface LaneConfig {
 export interface Config {
   lanes: Record<LaneId, LaneConfig>;
   engines: Record<string, string>;
-  rea: { version: string; digest: string };
+  rea: {
+    version: string;
+    digest: string;
+    command: string;
+    args: string[];
+  };
   container: { image: string; digest: string };
 }
 

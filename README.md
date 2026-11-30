@@ -3,7 +3,7 @@
 **A benchmark-driven protection lab for reverse-engineering resistance.**
 
 AntiRea builds small programs with known anti-reverse-engineering protections,
-runs [REA](https://github.com/morluto/rea) against them, and scores what the
+runs an **REA-compatible MCP analyzer** against them, and scores what the
 analyzer **recovered, missed, or got wrong** — against ground truth.
 
 The product is the measurement, not a protection kit. Protections exist as a
@@ -40,8 +40,11 @@ npm run antirea -- run \
   --out results/demo
 ```
 
-Open `results/demo/scorecard.md`. For a real run, omit `--rea fake` and
-configure an analysis provider (Ghidra, Hopper, IDA, or Kuna) as REA expects.
+Open `results/demo/scorecard.md`. For a real run, omit `--rea fake` and point
+AntiRea at any REA-compatible MCP server with
+`--rea-command "npx -y <your-rea> mcp"` (the default command is configured in
+`config/rea.lock.json`). Configure an analysis provider (Ghidra, Hopper, IDA, or
+Kuna) in that analyzer as it expects.
 
 See [getting started](docs/getting-started.md) for prerequisites, real
 providers, lanes, and troubleshooting.
@@ -134,7 +137,7 @@ Details, stages, and limits: [techniques](docs/techniques.md).
 
 `run` options: `--rea fake`, `--config <dir>`, `--samples-dir <dir>`,
 `--repeats <n>` (default 3), `--seed <n>`, `--opt=<level>` (both `-O0` and
-`-O2` by default), `--out <dir>`.
+`-O2` by default), `--rea-command <command>`, `--out <dir>`.
 
 Each run writes `scorecard.json`, `scorecard.md`, and per-run collected
 evidence under `<out>/evidence/`.

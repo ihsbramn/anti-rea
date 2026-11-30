@@ -11,8 +11,11 @@
   - **pwntools** (Python) for `inspect_binary_layout`.
   - Hopper, IDA, or Kuna can substitute for Ghidra as REA providers.
 
-REA itself is pinned in `config/rea.lock.json`. With `--rea fake`, no analyzer
-is needed; with a real run, REA is launched through `npx rea-agents@<pin> mcp`.
+The default analyzer command lives in `config/rea.lock.json` (`npx -y
+rea-agents@<pin> mcp`). With `--rea fake`, no analyzer is needed. For a real
+run, AntiRea launches any **REA-compatible MCP server**: override the command
+with `--rea-command "npx -y <your-rea> mcp"`, or edit the lock file's
+`command`/`args`.
 
 ## Install
 
@@ -109,6 +112,7 @@ Full definitions: [scorecard](scorecard.md).
 | `--config` | `config` | Lane and engine pins. |
 | `--out` | `results/run` | Output directory. |
 | `--allow-skipped` | off | Exit 0 when every run was skipped for lack of an engine. Errored runs still exit 1. Used by CI on provider-less runners. |
+| `--rea-command <cmd>` | from `config/rea.lock.json` | Executable + args of the REA-compatible MCP server to launch. Whitespace-split; no shell quoting. |
 
 ## Troubleshooting
 

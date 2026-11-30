@@ -45,6 +45,7 @@ const OPTIONS = {
   repeats: { type: 'string' },
   'samples-dir': { type: 'string' },
   'allow-skipped': { type: 'boolean' },
+  'rea-command': { type: 'string' },
 } as const;
 
 type Values = {
@@ -61,6 +62,7 @@ type Values = {
   repeats?: string;
   'samples-dir'?: string;
   'allow-skipped'?: boolean;
+  'rea-command'?: string;
 };
 
 function required(value: string | undefined, name: string): string {
@@ -137,6 +139,28 @@ function fakeConfigFor(manifest: Manifest): FakeReaConfig {
       analyze_function: [{ pseudocode: text }],
     },
   };
+}
+
+/**
+ * Split a command line into argv without a shell. Whitespace only: values with
+ * spaces are not supported (pass them through the config file instead).
+ */
+export function splitCommand(input: string): string[] {
+  const parts = input.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) throw new Error('empty REA command');
+  return parts;
+}
+
+/** The REA-compatible MCP server to launch for a real run. */
+export function reaLaunch(
+  override: string | undefined,
+  configured: { command: string; args: string[] },
+): { command: string; args: string[] } {
+  if (override) {
+    const [command, ...args] = splitCommand(override);
+    return { command, args };
+  }
+  return { command: configured.command, args: configured.args };
 }
 
 function oracleCommand(manifest: Manifest, artifact: string): string[] {
@@ -259,12 +283,13 @@ async function cmdRun(values: Values): Promise<number> {
       continue;
     }
 
+    const launch = reaLaunch(values['rea-command'], config.rea);
     const fake =
       values.rea === 'fake'
         ? await startFakeReaServer(fakeConfigFor(manifest))
         : {
-            command: 'npx',
-            args: ['-y', `rea-agents@${config.rea.version}`, 'mcp'],
+            command: launch.command,
+            args: launch.args,
             env: {} as Record<string, string>,
             stop: async () => {},
           };

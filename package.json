@@ -1,7 +1,7 @@
 {
   "name": "@ihsbramn/antirea",
-  "version": "1.0.1",
-  "description": "Benchmark-driven anti-reverse-engineering lab: apply protections to sample binaries, run REA, and score what it recovered, missed, or got wrong.",
+  "version": "1.1.0",
+  "description": "Benchmark-driven anti-reverse-engineering lab: apply protections to sample binaries, run any REA-compatible MCP analyzer, and score what it recovered, missed, or got wrong.",
   "type": "module",
   "license": "MIT",
   "engines": {

@@ -12,7 +12,12 @@ const configWith = (engines: Record<string, string>): Config => ({
     L2b: { tools: [], required: false },
   },
   engines,
-  rea: { version: '6.10.1', digest: 'sha256:rea' },
+  rea: {
+    version: '6.10.1',
+    digest: 'sha256:rea',
+    command: 'npx',
+    args: ['rea-agents@6.10.1', 'mcp'],
+  },
   container: { image: 'antirea/bench:0.1.0', digest: 'sha256:image' },
 });
 
@@ -35,5 +40,7 @@ test('loadConfig reads lanes, engine pins and the REA lock', async () => {
   expect(config.lanes.L0a.tools).toEqual([]);
   expect(config.engines.ghidra).toBe('unpinned');
   expect(config.rea.version).toBe('6.10.1');
+  expect(config.rea.command).toBe('npx');
+  expect(config.rea.args).toContain('rea-agents@6.10.1');
   expect(config.container.image).toBe('antirea/bench:unpinned');
 });

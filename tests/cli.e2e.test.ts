@@ -3,7 +3,7 @@ import { mkdtemp, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
-import { main, runExitCode } from '../src/cli.js';
+import { main, reaLaunch, runExitCode, splitCommand } from '../src/cli.js';
 import type { RunRecord } from '../src/types.js';
 
 const tmp = () => mkdtemp(join(tmpdir(), 'antirea-cli-'));
@@ -55,6 +55,18 @@ const runWith = (status: RunRecord['status']): RunRecord => ({
   metrics: { wallMs: 1, toolCalls: 1, resultBytes: 1 },
   environmentDigest: 'd',
   rea: { version: 'v', digest: 'r' },
+});
+
+test('a --rea-command override replaces the configured analyzer', () => {
+  expect(splitCommand('npx -y some-rea mcp')).toEqual(['npx', '-y', 'some-rea', 'mcp']);
+  expect(reaLaunch('node server.mjs', { command: 'npx', args: ['ignored'] })).toEqual({
+    command: 'node',
+    args: ['server.mjs'],
+  });
+  expect(reaLaunch(undefined, { command: 'npx', args: ['rea-agents@1', 'mcp'] })).toEqual({
+    command: 'npx',
+    args: ['rea-agents@1', 'mcp'],
+  });
 });
 
 test('an all-skipped run only succeeds with --allow-skipped', () => {
