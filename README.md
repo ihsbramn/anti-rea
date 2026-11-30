@@ -46,6 +46,23 @@ configure an analysis provider (Ghidra, Hopper, IDA, or Kuna) as REA expects.
 See [getting started](docs/getting-started.md) for prerequisites, real
 providers, lanes, and troubleshooting.
 
+## How it works
+
+```mermaid
+flowchart LR
+  A["Sample + manifest"] --> B["Build -O0/-O2"]
+  B --> C["Apply protection bundle"]
+  C --> D["Collect evidence<br/>by lane, budgeted"]
+  D --> E["Evaluate anchored facts"]
+  E --> F["Score vs same-opt baseline"]
+  F --> G["scorecard.json / .md<br/>+ evidence/"]
+  B --> H["Baseline bundle<br/>no protections"]
+  H --> F
+```
+
+More diagrams (run sequence, lane selection, fact statuses, scoring, module
+dependencies): [architecture](docs/architecture.md).
+
 ## What it measures
 
 | Status | Meaning |

@@ -3,26 +3,19 @@
 AntiRea is a pipeline over explicit, inspectable steps. Each stage leaves a
 record, and any stage can refuse rather than guess.
 
-```
-manifest + source
-      │
-      ▼
- build (make, -O0/-O2) ──► oracle gate (program still behaves)
-      │
-      ▼
- apply bundle (source transforms, then post-build transforms)
-      │
-      ▼
- collect evidence by lane (budgeted, anchored)
-      │
-      ▼
- evaluate facts (recovered / contradicted / missing / unanchored / …)
-      │
-      ▼
- score rows (coverage, risk, examined, stability, deltas)
-      │
-      ▼
- scorecard.json + scorecard.md + evidence/
+```mermaid
+flowchart TD
+  M["Sample source + manifest"] --> B["Build at -O0 and -O2"]
+  B --> O{"Oracle passes?"}
+  O -- no --> X["Reject transform"]
+  O -- yes --> P["Apply protection bundle"]
+  P --> L["Select analysis lane"]
+  L --> C["Collect evidence<br/>anchored + budgeted"]
+  C --> E["Evaluate facts"]
+  E --> S["Score rows"]
+  S --> R["scorecard.json / scorecard.md / evidence/"]
+  B --> BASE["Baseline bundle<br/>no protections"]
+  BASE --> S
 ```
 
 ## Modules
@@ -42,6 +35,111 @@ manifest + source
 | `src/score.ts` | Aggregates runs into metrics and flags. |
 | `src/report.ts` | Canonical JSON (sorted keys) and deterministic Markdown. |
 | `src/cli.ts` | `build`, `run`, `report`, `verify`. |
+
+```mermaid
+flowchart LR
+  T["types.ts"] --> MAN["manifest.ts"]
+  MAN --> BUILD["build.ts"]
+  BUILD --> PROT["protections/registry.ts"]
+  PROT --> CLI["cli.ts"]
+  REA["rea/client.ts"] --> COLLECT["rea/collect*.ts"]
+  PROT --> COLLECT
+  COLLECT --> CHECK["check/evaluate.ts"]
+  CHECK --> SCORE["score.ts"]
+  SCORE --> REPORT["report.ts"]
+  REPORT --> CLI
+```
+
+## One run, step by step
+
+```mermaid
+sequenceDiagram
+  participant CLI as AntiRea CLI
+  participant B as Builder
+  participant REA as REA MCP server
+  participant P as Provider (Ghidra, Rizin, ...)
+
+  CLI->>B: build sample + apply bundle
+  B-->>CLI: artifact + oracle result
+  CLI->>REA: probe capabilities (binary_session)
+  REA-->>CLI: capability map
+  alt engine unavailable
+    CLI-->>CLI: record skipped(reason)
+  else available
+    CLI->>REA: open_binary { path }
+    REA->>P: launch or attach engine
+    CLI->>REA: search_strings(anchor)
+    REA-->>CLI: matches
+    CLI->>REA: xrefs(address)
+    REA-->>CLI: referencing procedures
+    CLI->>REA: analyze_function(procedure, summary)
+    REA-->>CLI: pseudocode, limitations
+    CLI->>REA: close_binary
+    CLI-->>CLI: evaluate facts, score, write evidence
+  end
+```
+
+## Lane selection and budgets
+
+```mermaid
+flowchart LR
+  A["Run spec"] --> P{"Probe capability"}
+  P -- unavailable --> S["skipped + reason"]
+  P -- available / unknown --> L{"Lane"}
+  L -- L0a --> A1["Built-in inspectors"]
+  L -- L0b --> A2["layout / objdump / rizin"]
+  L -- L1 --> A3["open_binary → search_strings → xrefs → analyze_function"]
+  L -- L2 --> A4["Rizin debug session (tracer)"]
+  L -- L2b --> A5["PTY capture (no tracer)"]
+  A1 --> C["Corpus"]
+  A2 --> C
+  A3 --> C
+  A4 --> C
+  A5 --> C
+  C --> E["Evaluate + score"]
+```
+
+## Fact statuses
+
+```mermaid
+stateDiagram-v2
+  state "recovered" as Recovered
+  state "contradicted" as Contradicted
+  state "missing" as Missing
+  state "unanchored" as Unanchored
+  state "budget_exhausted" as Budget
+  state "error" as Error
+  state "not_applicable" as NA
+
+  [*] --> Judged: anchor found
+  [*] --> Unanchored: anchor not found
+  [*] --> Budget: budget hit first
+  [*] --> Error: lane failed
+  [*] --> NA: lane cannot judge
+
+  Judged --> Recovered: fact value in role
+  Judged --> Contradicted: decoy value in role
+  Judged --> Missing: neither
+```
+
+## Scoring
+
+```mermaid
+flowchart TD
+  F["Facts in this row"] --> X{"Status"}
+  X -- recovered / contradicted / missing --> SC["scorable"]
+  X -- unanchored / budget_exhausted / error / not_applicable --> U["excluded from coverage"]
+  SC --> CV["coverage = recovered / scorable"]
+  SC --> MR["risk = contradicted / scorable"]
+  SC --> EXAM["examinedRate = scorable / (total - not_applicable)"]
+  CV --> RES["resistance = 1 - coverage"]
+  CV --> DELTA["delta vs baseline at same -O level"]
+  MR --> FLAGS{"Flags"}
+  EXAM --> FLAGS
+  RES --> FLAGS
+  FLAGS -- risk > 0 --> MIS["MISLEADING"]
+  FLAGS -- anchoring or examined < 0.9, or no coverage --> INC["INCONCLUSIVE"]
+```
 
 ## Anchoring
 
