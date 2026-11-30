@@ -9,6 +9,9 @@ import { parse } from 'yaml';
 const script = fileURLToPath(new URL('../scripts/check-no-binaries.mjs', import.meta.url));
 const workflow = fileURLToPath(new URL('../.github/workflows/ci.yml', import.meta.url));
 const publishWorkflow = fileURLToPath(new URL('../.github/workflows/publish.yml', import.meta.url));
+const packagesWorkflow = fileURLToPath(
+  new URL('../.github/workflows/publish-github-packages.yml', import.meta.url),
+);
 
 function tempRepo(fileName: string, content: Buffer): string {
   const dir = mkdtempSync(join(tmpdir(), 'antirea-repo-'));
@@ -37,6 +40,14 @@ test('the publish workflow uses OIDC and provenance', () => {
   };
   expect(document.permissions?.['id-token']).toBe('write');
   expect(readFileSync(publishWorkflow, 'utf8')).toContain('npm publish --provenance');
+});
+
+test('the GitHub Packages workflow publishes with package write permission', () => {
+  const source = readFileSync(packagesWorkflow, 'utf8');
+  const document = parse(source) as { permissions?: Record<string, string> };
+  expect(document.permissions?.packages).toBe('write');
+  expect(source).toContain('npm.pkg.github.com');
+  expect(source).toContain('NODE_AUTH_TOKEN');
 });
 
 test('the CI workflow is valid YAML and declares verify, l0 and l1 jobs', () => {
