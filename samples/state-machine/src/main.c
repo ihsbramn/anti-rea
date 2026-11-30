@@ -6,17 +6,27 @@ __attribute__((used)) static const char kAnchor[] = "ANTIREA_ANCHOR_state_machin
 
 __attribute__((noinline)) static int step(int state) {
   (void)kAnchor;
+  ANTIREA_JUNK();
+  ANTIREA_OPAQUE();
 
-  switch (state) {
-    case 0:
-      return 1;
-    case 1:
-      return 2;
-    case 2:
-      return 3;
-    default:
-      return 3;
-  }
+  int next = 3;
+  ANTIREA_FLATTEN(
+    switch (state) {
+      case 0:
+        next = 1;
+        break;
+      case 1:
+        next = 2;
+        break;
+      case 2:
+        next = 3;
+        break;
+      default:
+        next = 3;
+        break;
+    }
+  );
+  return next;
 }
 
 int main(void) {

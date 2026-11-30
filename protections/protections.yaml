@@ -2,4 +2,6 @@ bundles:
   minimal: [strip]
   strings: [string-encrypt]
   minimal-plus-strings: [string-encrypt, strip]
+  static-hard: [string-encrypt, opaque-predicates, junk-bytes, cff, strip]
+  dynamic-aware: [string-encrypt, opaque-predicates, junk-bytes, cff, integrity, anti-debug, strip]
   broken: [not-a-technique]

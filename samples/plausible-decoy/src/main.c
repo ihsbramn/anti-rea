@@ -7,6 +7,8 @@ __attribute__((used)) static const char kAnchor[] = "ANTIREA_ANCHOR_plausible_de
 
 __attribute__((noinline)) static int check(unsigned long value) {
   (void)kAnchor;
+  ANTIREA_JUNK();
+  ANTIREA_OPAQUE();
 
   if (value == 0x1234UL) {
     printf(ANTIREA_STR("match\n"));

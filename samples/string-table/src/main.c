@@ -6,6 +6,8 @@ __attribute__((used)) static const char kAnchor[] = "ANTIREA_ANCHOR_string_table
 
 int main(void) {
   (void)kAnchor;
+  ANTIREA_JUNK();
+  ANTIREA_OPAQUE();
 
   const char *alpha = ANTIREA_STR("alpha-secret");
   const char *beta = ANTIREA_STR("beta-secret");

@@ -10,6 +10,8 @@ __attribute__((used)) static const char kAnchor[] =
 
 __attribute__((noinline)) static int verify_key(const char *key) {
   (void)kAnchor;
+  ANTIREA_JUNK();
+  ANTIREA_OPAQUE();
 
   if (key == NULL) {
     printf(ANTIREA_STR("license invalid\n"));

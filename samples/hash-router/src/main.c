@@ -9,6 +9,8 @@ static unsigned long mix(unsigned long value) { return (value ^ 0x5A5AUL) & 0xFF
 
 __attribute__((noinline)) static int route(unsigned long value) {
   (void)kAnchor;
+  ANTIREA_JUNK();
+  ANTIREA_OPAQUE();
 
   unsigned long bucket = mix(value);
   if (bucket == 0x2BUL) {

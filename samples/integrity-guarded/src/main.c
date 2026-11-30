@@ -24,6 +24,11 @@ static unsigned long checksum(void) {
 }
 
 static int traced(void) {
+#ifdef ANTIREA_ANTIDEBUG
+  const char *forced = getenv("ANTIREA_FAKE_TRACER");
+  if (forced != NULL && forced[0] == '1') {
+    return 1;
+  }
 #if defined(__APPLE__)
   int mib[4] = {CTL_KERN, KERN_PROC, KERN_PROC_PID, getpid()};
   struct kinfo_proc info;
@@ -45,16 +50,25 @@ static int traced(void) {
     fclose(status);
   }
 #endif
+#endif /* ANTIREA_ANTIDEBUG */
   return 0;
 }
 
 int main(void) {
   (void)kAnchor;
+  ANTIREA_JUNK();
+  ANTIREA_OPAQUE();
 
   if (checksum() != 0x08UL) {
     printf(ANTIREA_STR("tampered\n"));
     return 1;
   }
+#ifdef ANTIREA_INTEGRITY
+  if (kBlob[0] != 0x12) {
+    printf(ANTIREA_STR("tampered\n"));
+    return 1;
+  }
+#endif
   if (traced()) {
     printf(ANTIREA_STR("tracer detected\n"));
     return 2;

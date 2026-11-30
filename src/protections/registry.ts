@@ -6,6 +6,11 @@ import { parse as parseYaml } from 'yaml';
 import { buildSample, verifyOracle } from '../build.js';
 import { loadManifest } from '../manifest.js';
 import type { OptLevel } from '../types.js';
+import { antiDebug } from './techniques/anti-debug.js';
+import { cff } from './techniques/cff.js';
+import { integrity } from './techniques/integrity.js';
+import { junkBytes } from './techniques/junk-bytes.js';
+import { opaquePredicates } from './techniques/opaque-predicates.js';
 import { stringEncrypt } from './techniques/string-encrypt.js';
 import { strip } from './techniques/strip.js';
 
@@ -60,6 +65,11 @@ export class OracleFailed extends Error {
 const TECHNIQUES: Record<string, Protection> = {
   strip,
   'string-encrypt': stringEncrypt,
+  'opaque-predicates': opaquePredicates,
+  'junk-bytes': junkBytes,
+  cff,
+  integrity,
+  'anti-debug': antiDebug,
 };
 
 const PROTECTIONS_PATH = fileURLToPath(

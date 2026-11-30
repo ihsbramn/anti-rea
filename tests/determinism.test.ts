@@ -1,0 +1,44 @@
+import { createHash } from 'node:crypto';
+import { spawnSync } from 'node:child_process';
+import { mkdtemp, readFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { expect, test } from 'vitest';
+import { applyBundle } from '../src/protections/registry.js';
+
+const license = fileURLToPath(new URL('../samples/license-check', import.meta.url));
+const integrity = fileURLToPath(new URL('../samples/integrity-guarded', import.meta.url));
+const tmp = () => mkdtemp(join(tmpdir(), 'antirea-det-'));
+
+const sha = async (path: string) =>
+  createHash('sha256').update(await readFile(path)).digest('hex');
+
+test('the same seed produces byte-identical binaries', async () => {
+  const a = await applyBundle({ sampleDir: license, outDir: await tmp(), optLevel: '-O2' }, 'strings', 7);
+  const b = await applyBundle({ sampleDir: license, outDir: await tmp(), optLevel: '-O2' }, 'strings', 7);
+  expect(await sha(a.binary)).toBe(await sha(b.binary));
+});
+
+test('different seeds change the encrypted output', async () => {
+  const a = await applyBundle({ sampleDir: license, outDir: await tmp(), optLevel: '-O2' }, 'strings', 7);
+  const b = await applyBundle({ sampleDir: license, outDir: await tmp(), optLevel: '-O2' }, 'strings', 8);
+  expect(await sha(a.binary)).not.toBe(await sha(b.binary));
+});
+
+test('anti-debug reports a tracer when one is simulated', async () => {
+  const built = await applyBundle(
+    { sampleDir: integrity, outDir: await tmp(), optLevel: '-O2' },
+    'dynamic-aware',
+    3,
+  );
+
+  const normal = spawnSync(built.binary, [], { encoding: 'utf8' });
+  expect(normal.stdout.trim()).toBe('integrity ok');
+
+  const traced = spawnSync(built.binary, [], {
+    encoding: 'utf8',
+    env: { ...process.env, ANTIREA_FAKE_TRACER: '1' },
+  });
+  expect(traced.stdout.trim()).toBe('tracer detected');
+});
