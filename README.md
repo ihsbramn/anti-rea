@@ -59,6 +59,13 @@ The installed CLI resolves `samples/`, `protections/`, and `config/` from its
 own package root, so it works from any directory. A C compiler and `make` are
 still required to build samples.
 
+The same release is mirrored to GitHub Packages (requires GitHub
+authentication to install):
+
+```bash
+npm install @ihsbramn/antirea --registry=https://npm.pkg.github.com
+```
+
 ## How it works
 
 ```mermaid

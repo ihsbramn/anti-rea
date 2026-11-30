@@ -36,6 +36,13 @@ antirea run --samples license-check --matrix minimal --lanes L1 --rea fake --out
 Or run it without installing: `npx @ihsbramn/antirea run ...`. The CLI resolves
 bundled samples, protections, and config from its package root.
 
+The release is also mirrored to GitHub Packages, which requires a GitHub
+token to install:
+
+```bash
+npm install @ihsbramn/antirea --registry=https://npm.pkg.github.com
+```
+
 ## First run (offline)
 
 ```bash

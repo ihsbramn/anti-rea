@@ -20,6 +20,7 @@ jobs:
           registry-url: https://npm.pkg.github.com
       - run: npm ci
       - run: npm run verify
+      - run: npm run build
       # Publishes the same tarball to GitHub Packages so the repository's
       # Packages sidebar lists it. npmjs.com remains the primary registry.
       - run: npm publish --access public

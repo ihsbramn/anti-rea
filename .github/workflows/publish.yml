@@ -19,6 +19,7 @@ jobs:
           registry-url: https://registry.npmjs.org
       - run: npm ci
       - run: npm run verify
+      - run: npm run build
       # Trusted publishing: npm exchanges this job's OIDC token, so no long-lived
       # NPM_TOKEN is stored. Requires the package's Trusted Publisher to name
       # repository ihsbramn/anti-rea and workflow publish.yml.
