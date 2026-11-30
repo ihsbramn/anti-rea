@@ -8,6 +8,7 @@ import { parse } from 'yaml';
 
 const script = fileURLToPath(new URL('../scripts/check-no-binaries.mjs', import.meta.url));
 const workflow = fileURLToPath(new URL('../.github/workflows/ci.yml', import.meta.url));
+const publishWorkflow = fileURLToPath(new URL('../.github/workflows/publish.yml', import.meta.url));
 
 function tempRepo(fileName: string, content: Buffer): string {
   const dir = mkdtempSync(join(tmpdir(), 'antirea-repo-'));
@@ -28,6 +29,14 @@ test('check-no-binaries accepts a source-only tree', () => {
   const dir = tempRepo('main.c', Buffer.from('int main(void) { return 0; }\n'));
   const result = spawnSync('node', [script, '--root', dir], { encoding: 'utf8' });
   expect(result.status).toBe(0);
+});
+
+test('the publish workflow uses OIDC and provenance', () => {
+  const document = parse(readFileSync(publishWorkflow, 'utf8')) as {
+    permissions?: Record<string, string>;
+  };
+  expect(document.permissions?.['id-token']).toBe('write');
+  expect(readFileSync(publishWorkflow, 'utf8')).toContain('npm publish --provenance');
 });
 
 test('the CI workflow is valid YAML and declares verify, l0 and l1 jobs', () => {
