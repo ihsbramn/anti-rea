@@ -1,6 +1,6 @@
 import { open } from 'node:fs/promises';
 import type { Corpus, Manifest } from '../types.js';
-import type { ReaClient } from './client.js';
+import { CapabilityUnavailableError, type ReaClient } from './client.js';
 import { limitationsOf } from './limitations.js';
 
 const COMMON = [
@@ -58,10 +58,18 @@ export async function collectL0a(
   let limitations = 0;
 
   for (const tool of tools) {
-    const result = await client.callTool(tool, { path: artifact }, { timeoutMs: 60_000 });
-    limitations += limitationsOf(result);
-    const record = result as { normalized_result?: unknown } | null;
-    parts.push(JSON.stringify(record?.normalized_result ?? result));
+    try {
+      const result = await client.callTool(tool, { path: artifact }, { timeoutMs: 60_000 });
+      limitations += limitationsOf(result);
+      const record = result as { normalized_result?: unknown } | null;
+      parts.push(JSON.stringify(record?.normalized_result ?? result));
+    } catch (error) {
+      // An engine that is absent skips the lane. An inspector that cannot read
+      // this particular artifact (e.g. no DWARF) is a target-applicability
+      // result, not a harness failure: record it and keep the other tools.
+      if (error instanceof CapabilityUnavailableError) throw error;
+      parts.push(JSON.stringify({ tool, error: (error as Error).message }));
+    }
   }
 
   const notApplicable = new Set<string>();

@@ -28,6 +28,7 @@ jobs:
       - name: L0a built-in lane (real REA, no provider needed)
         run: npm run antirea -- run --samples license-check,hash-router --matrix minimal --lanes L0a --allow-skipped --out results/l0
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: scorecard-l0
           path: results/l0
@@ -66,6 +67,7 @@ jobs:
           echo "L1 deep static skipped: no Ghidra, Hopper, IDA or Kuna provider on this runner."
 
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: scorecard-l1
           path: |

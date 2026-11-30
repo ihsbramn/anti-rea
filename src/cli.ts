@@ -348,7 +348,15 @@ async function cmdRun(values: Values): Promise<number> {
   await writeFile(join(outDir, 'scorecard.json'), renderJson(card));
   await writeFile(join(outDir, 'scorecard.md'), renderMarkdown(card));
 
-  return runExitCode(runs, values['allow-skipped'] === true);
+  const code = runExitCode(runs, values['allow-skipped'] === true);
+  if (code !== 0) {
+    for (const run of runs.filter((entry) => entry.status !== 'ran')) {
+      process.stderr.write(
+        `${run.spec.sample}/${run.spec.bundle}/${run.spec.lane}/${run.spec.optLevel}: ${run.status} — ${run.skipReason ?? ''}\n`,
+      );
+    }
+  }
+  return code;
 }
 
 /**

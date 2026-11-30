@@ -85,6 +85,14 @@ test('L0a reports a capability error when a built-in tool is missing', async () 
   );
 });
 
+test('L0a records a per-tool applicability error and keeps going', async () => {
+  const path = await artifact([0x7f, 0x45, 0x4c, 0x46]);
+  const c = await client({ errors: { inspect_elf_notes: { code: 'no_note_data' } } });
+  const corpus = await collectL0a(c, path, manifest([structural]));
+  expect(corpus.fileText).toContain('inspect_elf_notes');
+  expect(corpus.fileText).toContain('no_note_data');
+});
+
 test('L0b builds anchor scopes from rizin/objdump output', async () => {
   const path = await artifact([0x7f, 0x45, 0x4c, 0x46]);
   const c = await client({
