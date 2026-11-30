@@ -46,6 +46,19 @@ configure an analysis provider (Ghidra, Hopper, IDA, or Kuna) as REA expects.
 See [getting started](docs/getting-started.md) for prerequisites, real
 providers, lanes, and troubleshooting.
 
+### Install from npm
+
+```bash
+npx @ihsbramn/antirea run --samples license-check --matrix minimal --lanes L1 --rea fake --out results/demo
+# or install the CLI
+npm install -g @ihsbramn/antirea
+antirea run --samples license-check --matrix minimal --lanes L1 --rea fake --out results/demo
+```
+
+The installed CLI resolves `samples/`, `protections/`, and `config/` from its
+own package root, so it works from any directory. A C compiler and `make` are
+still required to build samples.
+
 ## How it works
 
 ```mermaid

@@ -1,4 +1,6 @@
+#!/usr/bin/env node
 import { spawnSync } from 'node:child_process';
+import { existsSync, realpathSync } from 'node:fs';
 import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -82,8 +84,23 @@ function parseLanes(value: string | undefined): LaneId[] {
   return lanes as LaneId[];
 }
 
+/** Package root for installed CLI runs (`dist/cli.js` or `src/cli.ts`). */
+function packageRoot(): string {
+  return fileURLToPath(new URL('..', import.meta.url));
+}
+
+function defaultDir(configured: string | undefined, name: string): string {
+  if (configured) return configured;
+  if (existsSync(name)) return name;
+  return join(packageRoot(), name);
+}
+
 function samplesDir(values: Values): string {
-  return values['samples-dir'] ?? 'samples';
+  return defaultDir(values['samples-dir'], 'samples');
+}
+
+function configDir(values: Values): string {
+  return defaultDir(values.config, 'config');
 }
 
 async function cmdBuild(values: Values): Promise<number> {
@@ -196,7 +213,7 @@ async function cmdRun(values: Values): Promise<number> {
   const outDir = values.out ?? 'results/run';
   const budget = { maxProcedures: 25, maxBytes: 2_000_000 };
 
-  const config = await loadConfig(values.config ?? 'config');
+  const config = await loadConfig(configDir(values));
   const digest = environmentDigest(config);
 
   const specs = expandMatrix({ samples, bundles, lanes, repeats, optLevels });
@@ -417,8 +434,14 @@ export async function main(argv: string[]): Promise<number> {
 }
 
 const entry = process.argv[1];
-if (entry && fileURLToPath(import.meta.url) === entry) {
-  main(process.argv.slice(2)).then((code) => {
-    process.exitCode = code;
-  });
+try {
+  // npm's bin symlink resolves to the real file; compare real paths so the
+  // installed executable actually runs.
+  if (entry && realpathSync(entry) === realpathSync(fileURLToPath(import.meta.url))) {
+    main(process.argv.slice(2)).then((code) => {
+      process.exitCode = code;
+    });
+  }
+} catch {
+  // Imported by a test or a non-file entrypoint: do not auto-run.
 }

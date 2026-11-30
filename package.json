@@ -1,19 +1,50 @@
 {
-  "name": "antirea",
+  "name": "@ihsbramn/antirea",
   "version": "1.0.0",
-  "description": "Benchmark-driven anti-reverse-engineering protection lab",
+  "description": "Benchmark-driven anti-reverse-engineering lab: apply protections to sample binaries, run REA, and score what it recovered, missed, or got wrong.",
   "type": "module",
   "license": "MIT",
   "engines": {
     "node": ">=24.22.1"
   },
+  "keywords": [
+    "reverse-engineering",
+    "anti-reverse-engineering",
+    "obfuscation",
+    "benchmark",
+    "binary-analysis",
+    "mcp",
+    "security-research",
+    "rea"
+  ],
+  "homepage": "https://github.com/ihsbramn/anti-rea#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ihsbramn/anti-rea.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ihsbramn/anti-rea/issues"
+  },
   "bin": {
     "antirea": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "samples",
+    "protections",
+    "config",
+    "docs",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "build": "tsc -p tsconfig.build.json",
+    "build": "tsc -p tsconfig.build.json && node scripts/copy-runtime-assets.mjs",
+    "prepack": "npm run build",
     "antirea": "tsx src/cli.ts",
     "verify": "npm run typecheck && npm test && node scripts/check-no-binaries.mjs"
   },

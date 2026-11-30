@@ -26,6 +26,16 @@ npm run verify
 `verify` runs the typecheck, the full test suite (real sample builds), and the
 guard that rejects committed binaries.
 
+### Installed package
+
+```bash
+npm install -g @ihsbramn/antirea
+antirea run --samples license-check --matrix minimal --lanes L1 --rea fake --out results/demo
+```
+
+Or run it without installing: `npx @ihsbramn/antirea run ...`. The CLI resolves
+bundled samples, protections, and config from its package root.
+
 ## First run (offline)
 
 ```bash
